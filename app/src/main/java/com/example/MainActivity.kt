@@ -1,6 +1,7 @@
 package com.example
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -45,19 +46,45 @@ import com.example.util.withLocale
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    private var notificationTargetState by mutableStateOf<Route?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val openInbox = intent?.getBooleanExtra("open_inbox", false) == true
+        notificationTargetState = extractNotificationRoute(intent)
         setContent {
-            WaCheckerRoot(openInboxInitially = openInbox)
+            WaCheckerRoot(
+                pendingRoute = notificationTargetState,
+                onConsumedPendingRoute = { notificationTargetState = null }
+            )
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        extractNotificationRoute(intent)?.let { route ->
+            notificationTargetState = route
+        }
+    }
+
+    private fun extractNotificationRoute(intent: Intent?): Route? {
+        if (intent == null) return null
+        val adminSupportUserId = intent.getStringExtra("open_admin_support_user_id")
+        return when {
+            !adminSupportUserId.isNullOrBlank() -> Route.AdminSupportChat(adminSupportUserId)
+            intent.getBooleanExtra("open_support", false) -> Route.Support
+            intent.getBooleanExtra("open_wa", false) -> Route.ConnectWa
+            intent.getBooleanExtra("open_inbox", false) -> Route.Inbox
+            else -> null
         }
     }
 }
 
 @Composable
 fun WaCheckerRoot(
-    openInboxInitially: Boolean = false,
+    pendingRoute: Route? = null,
+    onConsumedPendingRoute: () -> Unit = {},
     appViewModel: AppViewModel = viewModel(),
     adminViewModel: AdminViewModel = viewModel()
 ) {
@@ -81,6 +108,10 @@ fun WaCheckerRoot(
     val notifLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { _ -> }
+
+    LaunchedEffect(state.me?.isAdmin) {
+        adminViewModel.setAdminSession(state.me?.isAdmin == true)
+    }
 
     LaunchedEffect(state.authDest) {
         if (state.authDest == AuthDest.MAIN && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -137,7 +168,8 @@ fun WaCheckerRoot(
                         )
                     } else {
                         MainAuthenticatedShell(
-                            openInboxInitially = openInboxInitially,
+                            pendingRoute = pendingRoute,
+                            onConsumedPendingRoute = onConsumedPendingRoute,
                             state = state,
                             adminState = adminState,
                             appViewModel = appViewModel,
@@ -152,7 +184,8 @@ fun WaCheckerRoot(
 
 @Composable
 private fun MainAuthenticatedShell(
-    openInboxInitially: Boolean,
+    pendingRoute: Route?,
+    onConsumedPendingRoute: () -> Unit,
     state: com.example.ui.viewmodel.MainUiState,
     adminState: com.example.ui.viewmodel.AdminUiState,
     appViewModel: AppViewModel,
@@ -165,9 +198,15 @@ private fun MainAuthenticatedShell(
     val backStackEntry by navController.currentBackStackEntryAsState()
     var currentRoute by remember { mutableStateOf<Route>(Route.Home) }
 
-    LaunchedEffect(openInboxInitially) {
-        if (openInboxInitially) {
-            navController.navigate(Route.Inbox) { launchSingleTop = true }
+    LaunchedEffect(pendingRoute, isAdmin) {
+        if (pendingRoute != null) {
+            val dest = if (pendingRoute is Route.AdminSupportChat && !isAdmin) {
+                Route.Inbox
+            } else {
+                pendingRoute
+            }
+            navController.navigate(dest) { launchSingleTop = true }
+            onConsumedPendingRoute()
         }
     }
 

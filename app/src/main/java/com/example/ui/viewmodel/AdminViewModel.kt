@@ -12,6 +12,7 @@ import com.example.data.remote.WsEvent
 import com.example.util.AppLocaleState
 import com.example.util.FileHelper
 import com.example.util.withLocale
+import com.example.worker.InboxSyncWorker
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -66,10 +67,17 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
     private val _state = MutableStateFlow(AdminUiState())
     val state: StateFlow<AdminUiState> = _state.asStateFlow()
 
+    @Volatile
+    private var isAdminSession: Boolean = false
+
+    fun setAdminSession(isAdmin: Boolean) {
+        isAdminSession = isAdmin
+    }
+
     init {
         viewModelScope.launch {
             app.container.wsManager.events.collect { event ->
-                if (event is WsEvent.SupportMessage) {
+                if (event is WsEvent.SupportMessage && isAdminSession) {
                     val msg = event.message
                     _state.update { s ->
                         val updatedMsgs = if (s.activeSupportUser?.id == msg.userId && s.activeSupportMessages.none { it.id == msg.id }) {
@@ -81,6 +89,21 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
                     }
                     repo.getAdminSupportThreads().onSuccess { threads ->
                         _state.update { it.copy(supportThreads = threads) }
+                    }
+                    if (msg.senderRole == "user") {
+                        val (ctx, ls) = localeHelper()
+                        val senderLabel = _state.value.supportThreads
+                            .firstOrNull { it.userId == msg.userId }?.username
+                            ?: msg.userId
+                        prefs.setLastSeenAdminSupportKey("${msg.userId}:${msg.createdAt}:${msg.text.hashCode()}")
+                        InboxSyncWorker.showNotification(
+                            context = app,
+                            title = ls.getString(ctx, R.string.notif_support_from_user_title, senderLabel),
+                            body = msg.text,
+                            notificationId = 4000 + (msg.id.hashCode() and 0x7FFF),
+                            target = "admin_support",
+                            targetUserId = msg.userId
+                        )
                     }
                 }
             }
@@ -386,7 +409,7 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
             _state.update { it.copy(loading = true, error = null) }
             repo.updateAdminSettings(UpdateSettingsRequest(checkLimit = value))
                 .onSuccess { s ->
-                    val display = if (value == 0) "100" else value.toString()
+                    val display = if (value == 0) ls.getString(ctx, R.string.unlimited) else value.toString()
                     _state.update {
                         it.copy(loading = false, settings = s, message = ls.getString(ctx, R.string.limit_set_to, display))
                     }

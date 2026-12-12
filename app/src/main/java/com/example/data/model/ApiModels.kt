@@ -67,10 +67,10 @@ data class MeResponse(
 // --- Limit & Results ---
 @JsonClass(generateAdapter = true)
 data class LimitResponse(
-    val limit: Int = 100,
+    val limit: Int = 0,
     val used: Int = 0,
-    val remaining: Int = 100,
-    val unlimited: Boolean = false,
+    val remaining: Int = 999999,
+    val unlimited: Boolean = true,
     val premium: PremiumInfoDto? = null
 )
 

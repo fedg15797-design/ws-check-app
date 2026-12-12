@@ -28,6 +28,8 @@ class SecurePreferences(private val context: Context) {
         val LANGUAGE = stringPreferencesKey("app_language")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val LAST_SEEN_INBOX_ID = stringPreferencesKey("last_seen_inbox_id")
+        val LAST_SEEN_SUPPORT_MSG_ID = stringPreferencesKey("last_seen_support_msg_id")
+        val LAST_SEEN_ADMIN_SUPPORT_KEY = stringPreferencesKey("last_seen_admin_support_key")
         val CACHED_LAST_RESULT_JSON = stringPreferencesKey("cached_last_result_json")
     }
 
@@ -86,6 +88,24 @@ class SecurePreferences(private val context: Context) {
     suspend fun setLastSeenInboxId(id: String) {
         context.dataStore.edit { prefs ->
             prefs[Keys.LAST_SEEN_INBOX_ID] = id
+        }
+    }
+
+    suspend fun getLastSeenSupportMsgId(): String? =
+        context.dataStore.data.first()[Keys.LAST_SEEN_SUPPORT_MSG_ID]
+
+    suspend fun setLastSeenSupportMsgId(id: String) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.LAST_SEEN_SUPPORT_MSG_ID] = id
+        }
+    }
+
+    suspend fun getLastSeenAdminSupportKey(): String? =
+        context.dataStore.data.first()[Keys.LAST_SEEN_ADMIN_SUPPORT_KEY]
+
+    suspend fun setLastSeenAdminSupportKey(key: String) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.LAST_SEEN_ADMIN_SUPPORT_KEY] = key
         }
     }
 

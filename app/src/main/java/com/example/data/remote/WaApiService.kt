@@ -135,7 +135,7 @@ interface WaApiService {
 
     // --- Support Chat (Text Only) ---
     @GET("me/support/messages")
-    suspend fun getMySupportMessages(): List<SupportMessageDto>
+    suspend fun getMySupportMessages(@Query("peek") peek: String? = null): List<SupportMessageDto>
 
     @POST("me/support/messages")
     suspend fun sendMySupportMessage(@Body body: SendSupportMessageRequest): SupportMessageDto

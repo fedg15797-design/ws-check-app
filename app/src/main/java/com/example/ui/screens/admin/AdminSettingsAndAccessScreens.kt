@@ -72,9 +72,11 @@ fun AdminCheckLimitSetScreen(
     var limitText by remember(state.settings?.checkLimit) { mutableStateOf(state.settings?.checkLimit?.toString() ?: "0") }
 
     AdminScaffold(uiStr(R.string.nav_check_limit_set), onOpenDrawer, onBackToHome) { padding ->
+        val currentLim = state.settings?.checkLimit ?: 0
+        val currentLimDisplay = if (currentLim == 0) uiStr(R.string.unlimited) else currentLim.toString()
         SettingsInputCard(
             padding = padding,
-            currentLabel = uiStr(R.string.current_value, (state.settings?.checkLimit ?: 0).toString()),
+            currentLabel = uiStr(R.string.current_value, currentLimDisplay),
             inputValue = limitText,
             onInputChange = { limitText = it },
             inputLabel = uiStr(R.string.limit_hint),

@@ -11,14 +11,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.ui.components.*
 import com.example.ui.theme.PremiumGold
-import com.example.ui.theme.WaGreen
 import com.example.ui.viewmodel.MainUiState
 import com.example.util.FileHelper
 import com.example.util.uiStr
@@ -245,43 +243,6 @@ fun HomeScreen(
                                 ProfileRow(label = uiStr(R.string.checked), value = lim.used.toString())
                                 ProfileRow(label = uiStr(R.string.remaining), value = lim.remaining.toString())
                             }
-                        }
-                    }
-                }
-
-                // 3-Line Menu Access Card (all user panel tools live inside ☰ Menu)
-                Card(
-                    shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
-                ) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        StyledText(
-                            text = uiStr(R.string.home_menu_hint_title),
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                        StyledText(
-                            text = uiStr(R.string.home_menu_hint_body),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Button(
-                            onClick = onOpenDrawer,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 52.dp)
-                                .testTag("home_open_menu_button"),
-                            shape = MaterialTheme.shapes.large,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = WaGreen,
-                                contentColor = Color(0xFF03210E)
-                            )
-                        ) {
-                            Icon(Icons.Default.Menu, contentDescription = null, modifier = Modifier.size(20.dp))
-                            Spacer(Modifier.width(8.dp))
-                            StyledText(text = uiStr(R.string.open_user_menu), style = MaterialTheme.typography.titleMedium)
                         }
                     }
                 }

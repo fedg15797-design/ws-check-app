@@ -27,7 +27,6 @@ export async function getUserDailyLimitInfo(userId: string, isAdmin: boolean): P
 }> {
   const settingsRes = await pool.query('SELECT check_limit FROM settings WHERE id = 1');
   const rawLimit = Number(settingsRes.rows[0]?.check_limit ?? 0);
-  const defaultLimit = rawLimit === 0 ? 100 : rawLimit;
 
   const premRes = await pool.query(
     'SELECT duration, daily_limit, expires_at FROM premium_users WHERE user_id = $1',
@@ -57,9 +56,20 @@ export async function getUserDailyLimitInfo(userId: string, isAdmin: boolean): P
     return { limit: 0, used, remaining: 999999, unlimited: true, premium };
   }
 
-  const limit = premActive && premium ? premium.dailyLimit : defaultLimit;
-  const remaining = Math.max(0, limit - used);
-  return { limit, used, remaining, unlimited: false, premium };
+  if (premActive && premium) {
+    if (premium.dailyLimit <= 0) {
+      return { limit: 0, used, remaining: 999999, unlimited: true, premium };
+    }
+    const remaining = Math.max(0, premium.dailyLimit - used);
+    return { limit: premium.dailyLimit, used, remaining, unlimited: false, premium };
+  }
+
+  if (rawLimit <= 0) {
+    return { limit: 0, used, remaining: 999999, unlimited: true, premium };
+  }
+
+  const remaining = Math.max(0, rawLimit - used);
+  return { limit: rawLimit, used, remaining, unlimited: false, premium };
 }
 
 export async function enqueueCheckJob(

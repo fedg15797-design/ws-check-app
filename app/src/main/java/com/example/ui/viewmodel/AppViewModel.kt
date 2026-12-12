@@ -76,6 +76,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
 
     private var waPollJob: Job? = null
+    private var hasBaselineWaStatus: Boolean = false
+    private var waLinkSessionInitiated: Boolean = false
 
     init {
         observePreferences()
@@ -101,7 +103,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             container.wsManager.events.collect { event ->
                 when (event) {
                     is WsEvent.WaStatus -> {
-                        _uiState.update { it.copy(waStatus = event.status, waConnectFailed = false) }
+                        applyWaStatusUpdate(event.status)
                     }
                     is WsEvent.CheckProgress -> {
                         _uiState.update { it.copy(activeJob = event.job) }
@@ -123,21 +125,42 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                             val updated = listOf(event.message) + state.inbox.filterNot { it.id == event.message.id }
                             state.copy(inbox = updated)
                         }
+                        prefs.setLastSeenInboxId(event.message.id)
                         val lang = _uiState.value.language
                         val localized = app.withLocale(lang)
                         val localeState = AppLocaleState(lang, localized)
                         val (title, body) = SystemMessageFormatter.formatInboxMessage(localized, localeState, event.message)
-                        InboxSyncWorker.showNotification(app, title, body, event.message.id.hashCode())
+                        InboxSyncWorker.showNotification(
+                            context = app,
+                            title = title,
+                            body = body,
+                            notificationId = 1000 + (event.message.id.hashCode() and 0x7FFF),
+                            target = "inbox"
+                        )
                     }
                     is WsEvent.SupportMessage -> {
                         val myId = _uiState.value.me?.user?.id
                         if (myId != null && event.message.userId == myId) {
+                            val isNew = _uiState.value.supportMessages.none { it.id == event.message.id }
                             _uiState.update { state ->
                                 if (state.supportMessages.any { it.id == event.message.id }) {
                                     state
                                 } else {
                                     state.copy(supportMessages = state.supportMessages + event.message)
                                 }
+                            }
+                            if (isNew && event.message.senderRole == "admin") {
+                                prefs.setLastSeenSupportMsgId(event.message.id)
+                                val lang = _uiState.value.language
+                                val localized = app.withLocale(lang)
+                                val localeState = AppLocaleState(lang, localized)
+                                InboxSyncWorker.showNotification(
+                                    context = app,
+                                    title = localeState.getString(localized, R.string.notif_support_from_admin_title),
+                                    body = event.message.text,
+                                    notificationId = 3000 + (event.message.id.hashCode() and 0x7FFF),
+                                    target = "support"
+                                )
                             }
                         }
                     }
@@ -355,23 +378,53 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // --- WhatsApp ---
+    private fun applyWaStatusUpdate(status: WaStatusResponse) {
+        val prevState = _uiState.value.waStatus.state.lowercase()
+        val newState = status.state.lowercase()
+        val shouldNotifyConnected = newState == "connected" &&
+            ((hasBaselineWaStatus && prevState != "connected") || waLinkSessionInitiated)
+
+        hasBaselineWaStatus = true
+        if (newState == "connected") {
+            waLinkSessionInitiated = false
+        }
+
+        _uiState.update { it.copy(waStatus = status, waConnectFailed = false) }
+
+        if (shouldNotifyConnected) {
+            val lang = _uiState.value.language
+            val localized = app.withLocale(lang)
+            val localeState = AppLocaleState(lang, localized)
+            InboxSyncWorker.showNotification(
+                context = app,
+                title = localeState.getString(localized, R.string.notif_wa_linked_title),
+                body = localeState.getString(localized, R.string.notif_wa_linked_body),
+                notificationId = 2001,
+                target = "wa"
+            )
+        }
+    }
+
     fun refreshWaStatus() {
         viewModelScope.launch {
             repo.getWhatsAppStatus().onSuccess { status ->
-                _uiState.update { it.copy(waStatus = status) }
+                applyWaStatusUpdate(status)
             }
         }
     }
 
     fun connectWaQr() {
         viewModelScope.launch {
+            waLinkSessionInitiated = true
             _uiState.update { it.copy(waLoading = true, waActionMessage = null, waConnectFailed = false) }
             repo.connectWhatsApp(method = "qr")
                 .onSuccess { status ->
-                    _uiState.update { it.copy(waLoading = false, waStatus = status) }
+                    _uiState.update { it.copy(waLoading = false) }
+                    applyWaStatusUpdate(status)
                     startWaPollingWhileConnecting()
                 }
                 .onFailure { err ->
+                    waLinkSessionInitiated = false
                     _uiState.update {
                         it.copy(waLoading = false, waConnectFailed = true, waActionMessage = err.message)
                     }
@@ -391,6 +444,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         viewModelScope.launch {
+            waLinkSessionInitiated = true
             _uiState.update {
                 it.copy(
                     waLoading = true,
@@ -401,10 +455,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             }
             repo.connectWhatsApp(method = "pairing", phone = clean)
                 .onSuccess { status ->
-                    _uiState.update { it.copy(waLoading = false, waStatus = status) }
+                    _uiState.update { it.copy(waLoading = false) }
+                    applyWaStatusUpdate(status)
                     startWaPollingWhileConnecting()
                 }
                 .onFailure { err ->
+                    waLinkSessionInitiated = false
                     val apiErr = err as? ApiException
                     val reason = apiErr?.message?.takeIf { it.isNotBlank() }
                         ?: localeState.getString(localized, R.string.link_request_failed)
@@ -428,6 +484,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             repo.disconnectWhatsApp()
                 .onSuccess {
                     waPollJob?.cancel()
+                    waLinkSessionInitiated = false
                     _uiState.update {
                         it.copy(
                             waLoading = false,
@@ -448,7 +505,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             repeat(60) {
                 delay(3000)
                 val status = repo.getWhatsAppStatus().getOrNull() ?: return@repeat
-                _uiState.update { it.copy(waStatus = status) }
+                applyWaStatusUpdate(status)
                 if (status.state == "connected" || status.state == "disconnected") {
                     return@launch
                 }
@@ -673,6 +730,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             repo.getMySupportMessages()
                 .onSuccess { list ->
                     _uiState.update { it.copy(supportLoading = false, supportMessages = list) }
+                    list.lastOrNull { it.senderRole == "admin" }?.id?.let { prefs.setLastSeenSupportMsgId(it) }
                 }
                 .onFailure { err ->
                     _uiState.update { it.copy(supportLoading = false, supportError = err.message) }

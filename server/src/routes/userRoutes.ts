@@ -229,10 +229,13 @@ userRouter.post('/wa/disconnect', async (req, res) => {
 
 userRouter.get('/me/support/messages', async (req, res) => {
   const auth = req.auth!;
-  await pool.query(
-    "UPDATE support_messages SET read_by_user = TRUE WHERE user_id = $1 AND sender_role = 'admin' AND read_by_user = FALSE",
-    [auth.userId]
-  );
+  const isPeek = req.query.peek === '1' || req.query.peek === 'true';
+  if (!isPeek) {
+    await pool.query(
+      "UPDATE support_messages SET read_by_user = TRUE WHERE user_id = $1 AND sender_role = 'admin' AND read_by_user = FALSE",
+      [auth.userId]
+    );
+  }
   const rows = await pool.query(
     `SELECT id, user_id, sender_role, sender_admin_id, text, read_by_admin, read_by_user, created_at
      FROM support_messages

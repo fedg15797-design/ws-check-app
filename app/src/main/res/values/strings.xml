@@ -271,7 +271,7 @@
     <string name="delay_hint">Delay in seconds (0.5 – 30)</string>
     <string name="delay_out_of_range">Delay must be between 0.5 and 30 seconds.</string>
     <string name="delay_set_to">Delay set to: %s seconds</string>
-    <string name="limit_hint">Daily limit (0 = default 100)</string>
+    <string name="limit_hint">Daily limit (0 = Unlimited)</string>
     <string name="limit_must_be_non_negative">Limit must be 0 or greater.</string>
     <string name="limit_set_to">Check limit set to: %s</string>
     <string name="welcome_message_hint">Enter welcome message</string>
@@ -346,4 +346,10 @@
     <string name="db_restore_success">Restore complete! Users: %1$d, Jobs: %2$d</string>
     <string name="db_restore_failed">Database restore failed.</string>
     <string name="db_records_summary">Users: %1$d • Admins: %2$d • Jobs: %3$d • Support: %4$d</string>
+
+    <!-- Push / Mobile Alerts -->
+    <string name="notif_wa_linked_title">WhatsApp Connected</string>
+    <string name="notif_wa_linked_body">Your WhatsApp device linked successfully and is ready to check numbers.</string>
+    <string name="notif_support_from_admin_title">💬 Support Reply from Admin</string>
+    <string name="notif_support_from_user_title">💬 Support Message (%1$s)</string>
 </resources>

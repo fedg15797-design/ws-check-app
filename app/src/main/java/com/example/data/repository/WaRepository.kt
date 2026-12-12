@@ -157,8 +157,8 @@ class WaRepository(
         safeCall { api.removePremium(userId) }
 
     // --- Support Chat ---
-    suspend fun getMySupportMessages(): Result<List<SupportMessageDto>> =
-        safeCall { api.getMySupportMessages() }
+    suspend fun getMySupportMessages(peek: Boolean = false): Result<List<SupportMessageDto>> =
+        safeCall { api.getMySupportMessages(if (peek) "1" else null) }
 
     suspend fun sendMySupportMessage(text: String): Result<SupportMessageDto> =
         safeCall { api.sendMySupportMessage(SendSupportMessageRequest(text.trim())) }

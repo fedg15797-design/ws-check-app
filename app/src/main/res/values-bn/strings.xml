@@ -271,7 +271,7 @@
     <string name="delay_hint">ডিলে সেকেন্ডে (০.৫ – ৩০)</string>
     <string name="delay_out_of_range">ডিলে অবশ্যই ০.৫ থেকে ৩০ সেকেন্ডের মধ্যে হতে হবে।</string>
     <string name="delay_set_to">ডিলে সেট হয়েছে: %s সেকেন্ড</string>
-    <string name="limit_hint">দৈনিক লিমিট (০ = ডিফল্ট ১০০)</string>
+    <string name="limit_hint">দৈনিক লিমিট (০ = আনলিমিটেড)</string>
     <string name="limit_must_be_non_negative">লিমিট অবশ্যই ০ বা তার বেশি হতে হবে।</string>
     <string name="limit_set_to">চেক লিমিট সেট হয়েছে: %s</string>
     <string name="welcome_message_hint">স্বাগত বার্তা লিখুন</string>
@@ -346,4 +346,10 @@
     <string name="db_restore_success">রিস্টোর সম্পন্ন! ইউজার: %1$d, জব: %2$d</string>
     <string name="db_restore_failed">ডাটাবেজ রিস্টোর ব্যর্থ হয়েছে।</string>
     <string name="db_records_summary">ইউজার: %1$d • অ্যাডমিন: %2$d • চেক জব: %3$d • সাপোর্ট: %4$d</string>
+
+    <!-- Push / Mobile Alerts -->
+    <string name="notif_wa_linked_title">WhatsApp সংযুক্ত হয়েছে</string>
+    <string name="notif_wa_linked_body">আপনার WhatsApp ডিভাইস সফলভাবে লিংক হয়েছে এবং নাম্বার চেকের জন্য প্রস্তুত।</string>
+    <string name="notif_support_from_admin_title">💬 অ্যাডমিনের সাপোর্ট রিপ্লাই</string>
+    <string name="notif_support_from_user_title">💬 নতুন সাপোর্ট মেসেজ (%1$s)</string>
 </resources>

@@ -352,4 +352,23 @@
     <string name="notif_wa_linked_body">Your WhatsApp device linked successfully and is ready to check numbers.</string>
     <string name="notif_support_from_admin_title">💬 Support Reply from Admin</string>
     <string name="notif_support_from_user_title">💬 Support Message (%1$s)</string>
+
+    <!-- New Database Connection & Railway Guide TXT -->
+    <string name="db_connect_new_btn">Connect New Database</string>
+    <string name="db_new_dialog_title">Connect New PostgreSQL Database</string>
+    <string name="db_mode_url">Connection URL</string>
+    <string name="db_mode_details">DB Details</string>
+    <string name="db_url_hint">postgresql://user:password@host:port/database</string>
+    <string name="db_host_hint">Host (e.g. monorail.proxy.rlwy.net)</string>
+    <string name="db_port_hint">Port (default 5432)</string>
+    <string name="db_name_hint">Database Name (e.g. railway)</string>
+    <string name="db_user_hint">Username (e.g. postgres)</string>
+    <string name="db_pass_hint">Password</string>
+    <string name="db_ssl_label">Use SSL Connection</string>
+    <string name="db_guide_card_title">Railway DB Setup Guide (.txt)</string>
+    <string name="db_guide_card_desc">Step-by-step Railway.com PostgreSQL creation guide, Console SQL code to auto-create all tables, and Variables setup code.</string>
+    <string name="db_guide_download_btn">Download Guide (.txt)</string>
+    <string name="db_guide_view_btn">View Guide (.txt)</string>
+    <string name="db_guide_share_btn">Share .txt</string>
+    <string name="db_guide_saved">Saved guide to Downloads: %s</string>
 </resources>

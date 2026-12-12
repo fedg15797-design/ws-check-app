@@ -8,6 +8,7 @@ import * as XLSX from 'xlsx';
 import { config } from '../config.js';
 import {
   bootstrapRootAdmins,
+  connectCustomDatabase,
   exportDatabaseBackup,
   generateUniqueUserId,
   getDatabaseHealth,
@@ -817,6 +818,19 @@ adminRouter.post('/database/connect', async (req, res) => {
     res.json(info);
   } catch (err) {
     sendError(res, 500, 'DB_ERROR', err instanceof Error ? err.message : 'Could not connect to database.');
+  }
+});
+
+adminRouter.post('/database/connect-custom', async (req, res) => {
+  try {
+    const info = await connectCustomDatabase(req.body ?? {});
+    await logActivity(req.auth!.userId, 'connect_custom_database', null, {
+      databaseName: info.databaseName,
+      latencyMs: info.latencyMs,
+    });
+    res.json(info);
+  } catch (err) {
+    sendError(res, 400, 'DB_CONNECT_ERROR', err instanceof Error ? err.message : 'Could not connect to new database.');
   }
 });
 

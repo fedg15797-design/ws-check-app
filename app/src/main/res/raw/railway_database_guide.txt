@@ -1,0 +1,201 @@
+============================================================
+WA CHECKER — RAILWAY POSTGRESQL DATABASE SETUP GUIDE (.TXT)
+Website: https://railway.com/
+============================================================
+
+[বাংলা নির্দেশিকা / BENGALI GUIDE]
+
+------------------------------------------------------------
+ধাপ ১: Railway.com-এ নতুন PostgreSQL ডাটাবেজ তৈরি করা
+------------------------------------------------------------
+1. ব্রাউজারে https://railway.com/ খুলে লগইন করুন।
+2. আপনার প্রোজেক্ট (যেমন: carefree-happiness) ওপেন করুন।
+3. উপরের ডানদিকে "+ New" বাটনে ক্লিক করুন -> "Database" -> "Add PostgreSQL" সিলেক্ট করুন।
+4. কয়েক সেকেন্ডের মধ্যে নতুন PostgreSQL সার্ভিস তৈরি হয়ে যাবে।
+5. নতুন Postgres সার্ভিসে ক্লিক করুন -> "Variables" ট্যাবে যান। সেখানে নিচের তথ্যগুলো পাবেন:
+   - DATABASE_URL (বা DATABASE_PUBLIC_URL)
+   - PGHOST
+   - PGPORT (সাধারণত 5432)
+   - PGDATABASE (সাধারণত railway)
+   - PGUSER (সাধারণত postgres)
+   - PGPASSWORD
+
+------------------------------------------------------------
+ধাপ ২: Console / Query ট্যাবে যে কোড পেস্ট করে Enter চাপলে
+        সব ডাটা টেবিল নিজে নিজে তৈরি হবে
+------------------------------------------------------------
+Railway-তে Postgres সার্ভিসের "Data" -> "Query" ট্যাবে যান অথবা
+Railway CLI / Console-এ নিচের কমান্ড দিয়ে কানেক্ট করুন:
+
+  psql "$DATABASE_URL"
+
+এরপর নিচের সম্পূর্ণ SQL কোডটি কপি করে Console/Query-তে পেস্ট করে
+Enter / Run চাপুন — সব টেবিল ও ইনডেক্স নিজে থেকেই তৈরি হয়ে যাবে:
+
+--- COPY SQL START ---
+CREATE TABLE IF NOT EXISTS users (
+  id VARCHAR(9) PRIMARY KEY CHECK (id ~ '^[0-9]{9}$'),
+  username VARCHAR(20) NOT NULL,
+  email VARCHAR(255) NOT NULL,
+  password_hash TEXT NOT NULL,
+  banned BOOLEAN NOT NULL DEFAULT FALSE,
+  joined_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_ci ON users (LOWER(username));
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_ci ON users (LOWER(email));
+CREATE INDEX IF NOT EXISTS idx_users_banned ON users (banned);
+CREATE INDEX IF NOT EXISTS idx_users_joined_at ON users (joined_at DESC);
+
+CREATE TABLE IF NOT EXISTS admins (
+  user_id VARCHAR(9) PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  is_root BOOLEAN NOT NULL DEFAULT FALSE,
+  added_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS settings (
+  id INTEGER PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  delay_seconds NUMERIC(4,1) NOT NULL DEFAULT 2.5 CHECK (delay_seconds >= 0.5 AND delay_seconds <= 30.0),
+  check_limit INTEGER NOT NULL DEFAULT 0 CHECK (check_limit >= 0),
+  welcome_message TEXT,
+  pin_message TEXT,
+  daily_report_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+  daily_report_hour SMALLINT NOT NULL DEFAULT 0 CHECK (daily_report_hour BETWEEN 0 AND 23),
+  user_own_wa_mode BOOLEAN NOT NULL DEFAULT FALSE,
+  maintenance BOOLEAN NOT NULL DEFAULT FALSE,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+INSERT INTO settings (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS premium_users (
+  user_id VARCHAR(9) PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  duration TEXT NOT NULL,
+  daily_limit INTEGER NOT NULL CHECK (daily_limit >= 1),
+  expires_at TIMESTAMPTZ NOT NULL,
+  expired_notified BOOLEAN NOT NULL DEFAULT FALSE,
+  granted_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_premium_expires_active ON premium_users (expires_at) WHERE expired_notified = FALSE;
+
+CREATE TABLE IF NOT EXISTS check_jobs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id VARCHAR(9) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  status TEXT NOT NULL DEFAULT 'queued' CHECK (status IN ('queued', 'running', 'done', 'failed')),
+  total INTEGER NOT NULL DEFAULT 0,
+  done INTEGER NOT NULL DEFAULT 0,
+  has_count INTEGER NOT NULL DEFAULT 0,
+  no_count INTEGER NOT NULL DEFAULT 0,
+  err_count INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  started_at TIMESTAMPTZ,
+  finished_at TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS idx_check_jobs_user_created ON check_jobs (user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_check_jobs_status_created ON check_jobs (status, created_at ASC);
+
+CREATE TABLE IF NOT EXISTS job_numbers (
+  id BIGSERIAL PRIMARY KEY,
+  job_id UUID NOT NULL REFERENCES check_jobs(id) ON DELETE CASCADE,
+  phone_number VARCHAR(16) NOT NULL,
+  position INTEGER NOT NULL,
+  result TEXT NOT NULL DEFAULT 'pending' CHECK (result IN ('pending', 'has_wa', 'no_wa', 'error')),
+  checked_at TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS idx_job_numbers_job_pos ON job_numbers (job_id, position);
+CREATE INDEX IF NOT EXISTS idx_job_numbers_job_result ON job_numbers (job_id, result);
+
+CREATE TABLE IF NOT EXISTS check_history (
+  id BIGSERIAL PRIMARY KEY,
+  user_id VARCHAR(9) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  job_id UUID REFERENCES check_jobs(id) ON DELETE SET NULL,
+  total INTEGER NOT NULL DEFAULT 0,
+  has_count INTEGER NOT NULL DEFAULT 0,
+  no_count INTEGER NOT NULL DEFAULT 0,
+  err_count INTEGER NOT NULL DEFAULT 0,
+  checked_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_check_history_user_time ON check_history (user_id, checked_at DESC);
+CREATE INDEX IF NOT EXISTS idx_check_history_checked_at ON check_history (checked_at DESC);
+
+CREATE TABLE IF NOT EXISTS inbox_messages (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id VARCHAR(9) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  type TEXT NOT NULL,
+  params JSONB NOT NULL DEFAULT '{}'::jsonb,
+  text TEXT,
+  media_url TEXT,
+  media_type TEXT,
+  read BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_inbox_user_created ON inbox_messages (user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_inbox_user_unread ON inbox_messages (user_id, read) WHERE read = FALSE;
+
+CREATE TABLE IF NOT EXISTS scheduled_broadcasts (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  admin_id VARCHAR(9) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  text TEXT NOT NULL,
+  scheduled_at TIMESTAMPTZ NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'sent', 'failed', 'cancelled')),
+  sent_count INTEGER NOT NULL DEFAULT 0,
+  failed_count INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_sched_broadcast_pending ON scheduled_broadcasts (scheduled_at) WHERE status = 'pending';
+
+CREATE TABLE IF NOT EXISTS activity_log (
+  id BIGSERIAL PRIMARY KEY,
+  admin_id VARCHAR(9) REFERENCES users(id) ON DELETE SET NULL,
+  action TEXT NOT NULL,
+  target_user_id VARCHAR(9),
+  details JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_activity_log_created ON activity_log (created_at DESC);
+
+CREATE TABLE IF NOT EXISTS support_messages (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id VARCHAR(9) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  sender_role TEXT NOT NULL CHECK (sender_role IN ('user', 'admin')),
+  sender_admin_id VARCHAR(9) REFERENCES users(id) ON DELETE SET NULL,
+  text TEXT NOT NULL,
+  read_by_admin BOOLEAN NOT NULL DEFAULT FALSE,
+  read_by_user BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_support_user_created ON support_messages (user_id, created_at ASC);
+CREATE INDEX IF NOT EXISTS idx_support_unread_admin ON support_messages (user_id) WHERE sender_role = 'user' AND read_by_admin = FALSE;
+--- COPY SQL END ---
+
+------------------------------------------------------------
+ধাপ ৩: Railway App Service-এর Variables ট্যাবে কী কী লিখবেন
+------------------------------------------------------------
+আপনার অ্যাপ সার্ভিসে (carefree-happiness) ক্লিক করুন -> "Variables" -> "RAW Editor"-এ যান এবং নিচের ভ্যারিয়েবলগুলো সেট করুন:
+
+DATABASE_URL=${{Postgres.DATABASE_URL}}
+JWT_SECRET=<ekti_strong_secret_key_din>
+PORT=8080
+TZ=Asia/Dhaka
+SESSION_DIR=/data/sessions
+MEDIA_DIR=/data/media
+ROOT_ADMIN_EMAILS=limonff908070@gmail.com
+ROOT_ADMIN_USERNAMES=limon
+ROOT_ADMIN_PASSWORD=<apnar_root_admin_password>
+
+টিপস:
+- যদি নতুন Postgres সার্ভিসের নাম "Postgres-New" হয়, তবে লিখুন:
+  DATABASE_URL=${{Postgres-New.DATABASE_URL}}
+- অথবা সরাসরি Postgres সার্ভিসের "Variables" থেকে কপি করা URL দিন:
+  DATABASE_URL=postgresql://postgres:PASSWORD@HOST:PORT/railway
+- Variables সেভ করার পর Railway নিজে থেকেই সার্ভিসটি Redeploy করে নেবে।
+
+------------------------------------------------------------
+ধাপ ৪: অ্যাপ থেকে সরাসরি নতুন ডাটাবেজ কানেক্ট করার নিয়ম
+------------------------------------------------------------
+1. Admin Panel -> Database পেজে থাকা "Connect New Database" বাটনে চাপুন।
+2. আপনার নতুন ডাটাবেজের পূর্ণ Connection URL (postgresql://...) অথবা
+   আলাদা করে Host, Port, Database Name, Username ও Password লিখুন।
+3. Connect চাপলে অ্যাপটি সাথে সাথে নতুন ডাটাবেজে সংযুক্ত হবে এবং
+   প্রয়োজনীয় সব টেবিল নিজে থেকেই তৈরি করে দেবে।
+4. এরপর Backup / Restore বাটন দিয়ে পুরোনো ডাটা ব্যাকআপ নিয়ে নতুন
+   ডাটাবেজে রিস্টোর করতে পারবেন।
+============================================================

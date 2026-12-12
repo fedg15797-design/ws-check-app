@@ -1,19 +1,110 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import bcrypt from 'bcrypt';
 import pg from 'pg';
 import { config } from './config.js';
 
 const { Pool } = pg;
 
-const needsSsl =
-  Boolean(config.databaseUrl) &&
-  !config.databaseUrl.includes('.railway.internal') &&
-  !config.databaseUrl.includes('localhost') &&
-  !config.databaseUrl.includes('127.0.0.1');
+function getOverrideDbFilePath(): string {
+  return path.join(path.dirname(config.sessionDir), 'active_db_url.txt');
+}
 
-export const pool = new Pool({
-  connectionString: config.databaseUrl,
-  ssl: needsSsl ? { rejectUnauthorized: false } : undefined,
-});
+function resolveInitialDatabaseUrl(): string {
+  try {
+    const filePath = getOverrideDbFilePath();
+    if (fs.existsSync(filePath)) {
+      const saved = fs.readFileSync(filePath, 'utf8').trim();
+      if (saved.startsWith('postgres://') || saved.startsWith('postgresql://')) {
+        return saved;
+      }
+    }
+  } catch {
+    // ignore fs read errors
+  }
+  return config.databaseUrl;
+}
+
+function shouldUseSsl(url: string, explicitSsl?: boolean): boolean {
+  if (typeof explicitSsl === 'boolean') return explicitSsl;
+  return (
+    Boolean(url) &&
+    !url.includes('.railway.internal') &&
+    !url.includes('localhost') &&
+    !url.includes('127.0.0.1')
+  );
+}
+
+function createPgPool(connectionString: string, explicitSsl?: boolean): pg.Pool {
+  const needsSsl = shouldUseSsl(connectionString, explicitSsl);
+  return new Pool({
+    connectionString,
+    connectionTimeoutMillis: 10_000,
+    ssl: needsSsl ? { rejectUnauthorized: false } : undefined,
+  });
+}
+
+export let pool: pg.Pool = createPgPool(resolveInitialDatabaseUrl());
+
+export interface CustomDatabaseInput {
+  connectionUrl?: string;
+  host?: string;
+  port?: number | string;
+  database?: string;
+  username?: string;
+  password?: string;
+  ssl?: boolean;
+}
+
+export function buildPostgresConnectionUrl(input: CustomDatabaseInput): string {
+  const rawUrl = String(input.connectionUrl ?? '').trim();
+  if (rawUrl) {
+    if (!rawUrl.startsWith('postgres://') && !rawUrl.startsWith('postgresql://')) {
+      throw new Error('Database URL must start with postgresql:// or postgres://');
+    }
+    return rawUrl;
+  }
+
+  const host = String(input.host ?? '').trim();
+  const database = String(input.database ?? '').trim();
+  const username = String(input.username ?? '').trim();
+  const password = String(input.password ?? '');
+  const portNum = Number(input.port ?? 5432) || 5432;
+
+  if (!host || !database || !username || !password) {
+    throw new Error('Provide either DATABASE_URL or Host, Database Name, Username, and Password.');
+  }
+
+  return `postgresql://${encodeURIComponent(username)}:${encodeURIComponent(password)}@${host}:${portNum}/${encodeURIComponent(database)}`;
+}
+
+export async function connectCustomDatabase(input: CustomDatabaseInput): Promise<DatabaseStatusInfo> {
+  const url = buildPostgresConnectionUrl(input);
+  const candidate = createPgPool(url, input.ssl);
+
+  try {
+    await candidate.query('SELECT 1');
+  } catch (err) {
+    await candidate.end().catch(() => {});
+    throw err;
+  }
+
+  const previousPool = pool;
+  pool = candidate;
+  void previousPool.end().catch(() => {});
+
+  try {
+    const filePath = getOverrideDbFilePath();
+    fs.mkdirSync(path.dirname(filePath), { recursive: true });
+    fs.writeFileSync(filePath, url, 'utf8');
+  } catch {
+    // ignore persistence errors on read-only environments
+  }
+
+  await runMigrations();
+  await bootstrapRootAdmins();
+  return await getDatabaseHealth();
+}
 
 export async function runMigrations(): Promise<void> {
   await pool.query(`

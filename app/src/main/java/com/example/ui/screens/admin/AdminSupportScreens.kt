@@ -217,13 +217,14 @@ fun AdminSupportChatScreen(
                 }
             )
         },
-        contentWindowInsets = WindowInsets.safeDrawing
+        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
     ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .imePadding()
+                .consumeWindowInsets(padding)
+                .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
         ) {
             state.error?.let { err ->
                 Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {

@@ -669,6 +669,7 @@ private fun MainAuthenticatedShell(
                     state = adminState,
                     onClear = { adminViewModel.clearFeedback() },
                     onConnectDatabase = { adminViewModel.connectDatabase() },
+                    onConnectNewDatabase = { req -> adminViewModel.connectCustomDatabase(req) },
                     onBackupDatabase = { adminViewModel.backupDatabase() },
                     onRestoreDatabase = { uri -> adminViewModel.restoreDatabase(uri) },
                     onOpenDrawer = openDrawer,

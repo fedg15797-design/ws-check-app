@@ -352,4 +352,23 @@
     <string name="notif_wa_linked_body">আপনার WhatsApp ডিভাইস সফলভাবে লিংক হয়েছে এবং নাম্বার চেকের জন্য প্রস্তুত।</string>
     <string name="notif_support_from_admin_title">💬 অ্যাডমিনের সাপোর্ট রিপ্লাই</string>
     <string name="notif_support_from_user_title">💬 নতুন সাপোর্ট মেসেজ (%1$s)</string>
+
+    <!-- New Database Connection & Railway Guide TXT -->
+    <string name="db_connect_new_btn">নতুন ডাটাবেজ কানেক্ট করুন</string>
+    <string name="db_new_dialog_title">নতুন PostgreSQL ডাটাবেজ কানেক্ট</string>
+    <string name="db_mode_url">Connection URL</string>
+    <string name="db_mode_details">ডিটেইল দিয়ে</string>
+    <string name="db_url_hint">postgresql://user:password@host:port/database</string>
+    <string name="db_host_hint">Host (যেমন monorail.proxy.rlwy.net)</string>
+    <string name="db_port_hint">Port (ডিফল্ট 5432)</string>
+    <string name="db_name_hint">Database Name (যেমন railway)</string>
+    <string name="db_user_hint">Username (যেমন postgres)</string>
+    <string name="db_pass_hint">Password</string>
+    <string name="db_ssl_label">SSL সংযোগ ব্যবহার করুন</string>
+    <string name="db_guide_card_title">Railway ডাটাবেজ গাইড (.txt)</string>
+    <string name="db_guide_card_desc">railway.com-এ ডাটাবেজ তৈরি, Console-এ SQL পেস্ট করে অটো টেবিল তৈরি এবং Variables সেটআপের সম্পূর্ণ কোড গাইডলাইন।</string>
+    <string name="db_guide_download_btn">গাইড ডাউনলোড (.txt)</string>
+    <string name="db_guide_view_btn">গাইড দেখুন (.txt)</string>
+    <string name="db_guide_share_btn">.txt শেয়ার করুন</string>
+    <string name="db_guide_saved">Downloads-এ গাইড সেভ হয়েছে: %s</string>
 </resources>

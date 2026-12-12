@@ -179,6 +179,9 @@ class WaRepository(
     suspend fun connectDatabase(): Result<DatabaseStatusResponse> =
         safeCall { api.connectDatabase() }
 
+    suspend fun connectCustomDatabase(request: ConnectCustomDatabaseRequest): Result<DatabaseStatusResponse> =
+        safeCall { api.connectCustomDatabase(request) }
+
     suspend fun backupDatabase(): Result<Response<ResponseBody>> =
         safeCall { api.backupDatabase() }
 

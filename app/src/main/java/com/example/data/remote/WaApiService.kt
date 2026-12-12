@@ -159,6 +159,9 @@ interface WaApiService {
     @POST("admin/database/connect")
     suspend fun connectDatabase(): DatabaseStatusResponse
 
+    @POST("admin/database/connect-custom")
+    suspend fun connectCustomDatabase(@Body body: ConnectCustomDatabaseRequest): DatabaseStatusResponse
+
     @Streaming
     @GET("admin/database/backup")
     suspend fun backupDatabase(): Response<ResponseBody>

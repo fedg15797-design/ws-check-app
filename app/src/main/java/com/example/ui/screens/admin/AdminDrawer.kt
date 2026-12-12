@@ -1,20 +1,26 @@
 package com.example.ui.screens.admin
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Logout
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.ui.components.ConfirmDialog
@@ -71,45 +77,89 @@ fun AdminDrawerSheet(
             )
             HorizontalDivider(modifier = Modifier.padding(bottom = 8.dp))
 
-            // User Panel — all items inside the 3-line menu
-            NavigationDrawerItem(
-                label = { StyledText("Home") },
-                icon = { Icon(Icons.Default.Home, contentDescription = null) },
-                selected = currentRoute == Route.Home,
-                onClick = { onCloseDrawer(); onNavigate(Route.Home) },
-                modifier = Modifier.testTag("drawer_home")
-            )
-            DrawerLeafItem(uiStr(R.string.btn_connect_wa), currentRoute == Route.ConnectWa, "drawer_connect_wa") {
-                onCloseDrawer(); onNavigate(Route.ConnectWa)
-            }
-            DrawerLeafItem(uiStr(R.string.btn_check_numbers), currentRoute == Route.CheckNumbers, "drawer_check_numbers") {
-                onCloseDrawer(); onNavigate(Route.CheckNumbers)
-            }
-            DrawerLeafItem(uiStr(R.string.btn_my_limit), currentRoute == Route.MyLimit, "drawer_my_limit") {
-                onCloseDrawer(); onNavigate(Route.MyLimit)
-            }
-            DrawerLeafItem(uiStr(R.string.btn_download_results), currentRoute == Route.DownloadResults, "drawer_download_results") {
-                onCloseDrawer(); onNavigate(Route.DownloadResults)
-            }
-            DrawerLeafItem(uiStr(R.string.btn_how_to_use), currentRoute == Route.HowToUse, "drawer_how_to_use") {
-                onCloseDrawer(); onNavigate(Route.HowToUse)
-            }
-            DrawerLeafItem(uiStr(R.string.btn_all_number_file), currentRoute == Route.AllNumberFile, "drawer_all_number_file") {
-                onCloseDrawer(); onNavigate(Route.AllNumberFile)
-            }
-            val inboxLabel = if (unreadInboxCount > 0) {
-                "${uiStr(R.string.btn_inbox)} ($unreadInboxCount)"
-            } else {
-                uiStr(R.string.btn_inbox)
-            }
-            DrawerLeafItem(inboxLabel, currentRoute == Route.Inbox, "drawer_inbox") {
-                onCloseDrawer(); onNavigate(Route.Inbox)
-            }
-            DrawerLeafItem(uiStr(R.string.btn_support), currentRoute == Route.Support, "drawer_support") {
-                onCloseDrawer(); onNavigate(Route.Support)
-            }
-            DrawerLeafItem("⚙️ ${uiStr(R.string.settings)}", currentRoute == Route.Settings, "drawer_settings") {
-                onCloseDrawer(); onNavigate(Route.Settings)
+            // User Panel — vibrant colorful buttons inside the 3-line menu
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ColorfulUserDrawerButton(
+                    title = "Home",
+                    icon = Icons.Default.Home,
+                    accentColor = Color(0xFF10B981),
+                    selected = currentRoute == Route.Home,
+                    testTag = "drawer_home",
+                    onClick = { onCloseDrawer(); onNavigate(Route.Home) }
+                )
+                ColorfulUserDrawerButton(
+                    title = uiStr(R.string.btn_connect_wa),
+                    icon = Icons.Default.QrCode2,
+                    accentColor = Color(0xFF25D366),
+                    selected = currentRoute == Route.ConnectWa,
+                    testTag = "drawer_connect_wa",
+                    onClick = { onCloseDrawer(); onNavigate(Route.ConnectWa) }
+                )
+                ColorfulUserDrawerButton(
+                    title = uiStr(R.string.btn_check_numbers),
+                    icon = Icons.Default.FactCheck,
+                    accentColor = Color(0xFF3B82F6),
+                    selected = currentRoute == Route.CheckNumbers,
+                    testTag = "drawer_check_numbers",
+                    onClick = { onCloseDrawer(); onNavigate(Route.CheckNumbers) }
+                )
+                ColorfulUserDrawerButton(
+                    title = uiStr(R.string.btn_my_limit),
+                    icon = Icons.Default.Speed,
+                    accentColor = Color(0xFFF59E0B),
+                    selected = currentRoute == Route.MyLimit,
+                    testTag = "drawer_my_limit",
+                    onClick = { onCloseDrawer(); onNavigate(Route.MyLimit) }
+                )
+                ColorfulUserDrawerButton(
+                    title = uiStr(R.string.btn_download_results),
+                    icon = Icons.Default.Download,
+                    accentColor = Color(0xFF06B6D4),
+                    selected = currentRoute == Route.DownloadResults,
+                    testTag = "drawer_download_results",
+                    onClick = { onCloseDrawer(); onNavigate(Route.DownloadResults) }
+                )
+                ColorfulUserDrawerButton(
+                    title = uiStr(R.string.btn_how_to_use),
+                    icon = Icons.AutoMirrored.Filled.MenuBook,
+                    accentColor = Color(0xFF8B5CF6),
+                    selected = currentRoute == Route.HowToUse,
+                    testTag = "drawer_how_to_use",
+                    onClick = { onCloseDrawer(); onNavigate(Route.HowToUse) }
+                )
+                ColorfulUserDrawerButton(
+                    title = uiStr(R.string.btn_all_number_file),
+                    icon = Icons.Default.FolderOpen,
+                    accentColor = Color(0xFFF97316),
+                    selected = currentRoute == Route.AllNumberFile,
+                    testTag = "drawer_all_number_file",
+                    onClick = { onCloseDrawer(); onNavigate(Route.AllNumberFile) }
+                )
+                ColorfulUserDrawerButton(
+                    title = uiStr(R.string.btn_inbox),
+                    icon = Icons.Default.Email,
+                    accentColor = Color(0xFFEC4899),
+                    badgeCount = unreadInboxCount,
+                    selected = currentRoute == Route.Inbox,
+                    testTag = "drawer_inbox",
+                    onClick = { onCloseDrawer(); onNavigate(Route.Inbox) }
+                )
+                ColorfulUserDrawerButton(
+                    title = uiStr(R.string.btn_support),
+                    icon = Icons.Default.SupportAgent,
+                    accentColor = Color(0xFF0EA5E9),
+                    selected = currentRoute == Route.Support,
+                    testTag = "drawer_support",
+                    onClick = { onCloseDrawer(); onNavigate(Route.Support) }
+                )
+                ColorfulUserDrawerButton(
+                    title = uiStr(R.string.settings),
+                    icon = Icons.Default.Settings,
+                    accentColor = Color(0xFF14B8A6),
+                    selected = currentRoute == Route.Settings,
+                    testTag = "drawer_settings",
+                    onClick = { onCloseDrawer(); onNavigate(Route.Settings) }
+                )
             }
 
             if (isAdmin) {
@@ -303,6 +353,78 @@ fun AdminDrawerSheet(
                 onClick = { showLogoutConfirm = true },
                 modifier = Modifier.testTag("drawer_logout")
             )
+        }
+    }
+}
+
+@Composable
+private fun ColorfulUserDrawerButton(
+    title: String,
+    icon: ImageVector,
+    accentColor: Color,
+    selected: Boolean,
+    testTag: String,
+    badgeCount: Int = 0,
+    onClick: () -> Unit
+) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(14.dp),
+        color = accentColor.copy(alpha = if (selected) 0.26f else 0.13f),
+        border = BorderStroke(
+            width = if (selected) 1.5.dp else 1.dp,
+            color = accentColor.copy(alpha = if (selected) 0.85f else 0.35f)
+        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 50.dp)
+            .testTag(testTag)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(34.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(accentColor.copy(alpha = 0.24f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = accentColor,
+                    modifier = Modifier.size(19.dp)
+                )
+            }
+            StyledText(
+                text = title,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                modifier = Modifier.weight(1f)
+            )
+            if (badgeCount > 0) {
+                Box(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(accentColor)
+                        .padding(horizontal = 8.dp, vertical = 2.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = badgeCount.coerceAtMost(99).toString(),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                }
+            }
         }
     }
 }

@@ -390,3 +390,14 @@ data class DatabaseRestoreResponse(
     val restoredJobs: Int = 0,
     val restoredMessages: Int = 0
 )
+
+@JsonClass(generateAdapter = true)
+data class ConnectCustomDatabaseRequest(
+    val connectionUrl: String? = null,
+    val host: String? = null,
+    val port: Int? = null,
+    val database: String? = null,
+    val username: String? = null,
+    val password: String? = null,
+    val ssl: Boolean? = null
+)

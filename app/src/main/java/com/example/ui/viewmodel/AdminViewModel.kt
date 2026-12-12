@@ -648,6 +648,32 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun connectCustomDatabase(request: ConnectCustomDatabaseRequest) {
+        viewModelScope.launch {
+            val (ctx, ls) = localeHelper()
+            _state.update { it.copy(loading = true, error = null, message = null) }
+            repo.connectCustomDatabase(request)
+                .onSuccess { info ->
+                    _state.update {
+                        it.copy(
+                            loading = false,
+                            dbConnected = info.connected,
+                            dbStatus = info,
+                            message = ls.getString(ctx, R.string.db_connected_success, info.databaseName, info.latencyMs)
+                        )
+                    }
+                }
+                .onFailure { e ->
+                    _state.update {
+                        it.copy(
+                            loading = false,
+                            error = e.message ?: ls.getString(ctx, R.string.db_connect_failed)
+                        )
+                    }
+                }
+        }
+    }
+
     fun backupDatabase() {
         viewModelScope.launch {
             val (ctx, ls) = localeHelper()

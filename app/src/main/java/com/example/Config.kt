@@ -1,7 +1,7 @@
 package com.example
 
 object Config {
-    const val BASE_URL = "https://wachecker-production.up.railway.app"
+    const val BASE_URL = "https://carefree-happiness-production-bacbfdcf.up.railway.app"
 
     const val OFFICIAL_CHANNEL_URL = "https://t.me/SXNumberhub"
     const val FAST_ADMIN_URL = "https://t.me/Limonff143"

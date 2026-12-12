@@ -1,19 +1,28 @@
 package com.example.ui.screens.admin
 
+import android.net.Uri
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.ChatBubbleOutline
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -26,6 +35,7 @@ import com.example.ui.components.WaTopBar
 import com.example.ui.screens.user.SupportMessageBubble
 import com.example.ui.theme.WaGreen
 import com.example.ui.viewmodel.AdminUiState
+import com.example.util.FileHelper
 import com.example.util.uiStr
 
 @Composable
@@ -183,12 +193,34 @@ fun AdminSupportChatScreen(
     userId: String,
     state: AdminUiState,
     onLoadChat: (String) -> Unit,
-    onSendReply: (String, String) -> Unit,
+    onSendReply: (String, String, Uri?, () -> Unit) -> Unit,
+    onDownloadFile: (String, String) -> Unit = { _, _ -> },
     onBack: () -> Unit
 ) {
     LaunchedEffect(userId) { onLoadChat(userId) }
 
+    val context = LocalContext.current
     var input by remember { mutableStateOf("") }
+    var selectedTxtUri by remember { mutableStateOf<Uri?>(null) }
+    var selectedTxtName by remember { mutableStateOf<String?>(null) }
+    val onlyTxtMsg = uiStr(R.string.only_txt_allowed)
+
+    val txtPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            val name = FileHelper.getFileName(context, uri)
+            val mime = context.contentResolver.getType(uri).orEmpty().lowercase()
+            val isTxt = name.lowercase().endsWith(".txt") || mime.startsWith("text/plain")
+            if (isTxt) {
+                selectedTxtUri = uri
+                selectedTxtName = name
+            } else {
+                Toast.makeText(context, onlyTxtMsg, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
     val listState = rememberLazyListState()
 
     LaunchedEffect(state.activeSupportMessages.size) {
@@ -260,51 +292,107 @@ fun AdminSupportChatScreen(
                                     uiStr(R.string.support_admin_label)
                                 } else {
                                     user?.username ?: msg.userId
-                                }
+                                },
+                                onDownloadFile = onDownloadFile
                             )
                         }
                     }
                 }
             }
 
-            // Text-only reply bar
+            // Admin reply bar (text + .txt attachment)
             Surface(tonalElevation = 3.dp, modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    OutlinedTextField(
-                        value = input,
-                        onValueChange = { input = it },
-                        placeholder = { StyledText(uiStr(R.string.support_input_hint)) },
-                        maxLines = 4,
-                        modifier = Modifier.weight(1f).testTag("admin_support_reply_input")
-                    )
-                    FilledIconButton(
-                        onClick = {
-                            val textToSend = input.trim()
-                            if (textToSend.isNotEmpty()) {
-                                onSendReply(userId, textToSend)
-                                input = ""
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    if (selectedTxtUri != null) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 12.dp, end = 12.dp, top = 8.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Description,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Text(
+                                    text = selectedTxtName ?: "file.txt",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                IconButton(
+                                    onClick = {
+                                        selectedTxtUri = null
+                                        selectedTxtName = null
+                                    },
+                                    modifier = Modifier.size(32.dp)
+                                ) {
+                                    Icon(Icons.Default.Close, contentDescription = uiStr(R.string.cancel), modifier = Modifier.size(18.dp))
+                                }
                             }
-                        },
-                        enabled = input.isNotBlank() && !state.supportSending,
-                        colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = WaGreen,
-                            contentColor = Color(0xFF03210E)
-                        ),
-                        modifier = Modifier.size(48.dp).testTag("admin_support_send_button")
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        if (state.supportSending) {
-                            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                        } else {
+                        IconButton(
+                            onClick = { txtPicker.launch(arrayOf("text/plain")) },
+                            enabled = !state.supportSending,
+                            modifier = Modifier.size(48.dp).testTag("admin_support_attach_txt_button")
+                        ) {
                             Icon(
-                                imageVector = Icons.AutoMirrored.Filled.Send,
-                                contentDescription = uiStr(R.string.submit)
+                                imageVector = Icons.Default.AttachFile,
+                                contentDescription = uiStr(R.string.attach_txt_file)
                             )
+                        }
+                        OutlinedTextField(
+                            value = input,
+                            onValueChange = { input = it },
+                            placeholder = { StyledText(uiStr(R.string.support_input_hint)) },
+                            maxLines = 4,
+                            modifier = Modifier.weight(1f).testTag("admin_support_reply_input")
+                        )
+                        FilledIconButton(
+                            onClick = {
+                                val textToSend = input.trim()
+                                val uriToSend = selectedTxtUri
+                                if (textToSend.isNotEmpty() || uriToSend != null) {
+                                    onSendReply(userId, textToSend, uriToSend) {
+                                        input = ""
+                                        selectedTxtUri = null
+                                        selectedTxtName = null
+                                    }
+                                }
+                            },
+                            enabled = (input.isNotBlank() || selectedTxtUri != null) && !state.supportSending,
+                            colors = IconButtonDefaults.filledIconButtonColors(
+                                containerColor = WaGreen,
+                                contentColor = Color(0xFF03210E)
+                            ),
+                            modifier = Modifier.size(48.dp).testTag("admin_support_send_button")
+                        ) {
+                            if (state.supportSending) {
+                                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                            } else {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.Send,
+                                    contentDescription = uiStr(R.string.submit)
+                                )
+                            }
                         }
                     }
                 }

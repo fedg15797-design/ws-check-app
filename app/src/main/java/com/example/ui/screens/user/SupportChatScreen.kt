@@ -8,6 +8,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.ChatBubbleOutline
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -15,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.model.SupportMessageDto
@@ -31,7 +34,8 @@ fun SupportChatScreen(
     state: MainUiState,
     onBack: () -> Unit,
     onLoad: () -> Unit,
-    onSend: (String) -> Unit
+    onSend: (String) -> Unit,
+    onDownloadFile: (String, String) -> Unit = { _, _ -> }
 ) {
     LaunchedEffect(Unit) { onLoad() }
 
@@ -110,7 +114,8 @@ fun SupportChatScreen(
                                     uiStr(R.string.support_you_label)
                                 } else {
                                     uiStr(R.string.support_admin_label)
-                                }
+                                },
+                                onDownloadFile = onDownloadFile
                             )
                         }
                     }
@@ -167,8 +172,15 @@ fun SupportChatScreen(
 fun SupportMessageBubble(
     msg: SupportMessageDto,
     isMine: Boolean,
-    senderLabel: String
+    senderLabel: String,
+    onDownloadFile: (String, String) -> Unit = { _, _ -> }
 ) {
+    val contentColor = if (isMine) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = if (isMine) Arrangement.End else Arrangement.Start
@@ -189,22 +201,62 @@ fun SupportMessageBubble(
         ) {
             Column(
                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 StyledText(
                     text = senderLabel,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary
                 )
-                Text(
-                    text = msg.text,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (isMine) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
+                if (msg.text.isNotBlank()) {
+                    Text(
+                        text = msg.text,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = contentColor
+                    )
+                }
+                if (!msg.fileUrl.isNullOrBlank()) {
+                    val fName = msg.fileName?.takeIf { it.isNotBlank() } ?: "file.txt"
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Description,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Text(
+                                    text = fName,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                            OutlinedButton(
+                                onClick = { onDownloadFile(msg.fileUrl, fName) },
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp)
+                            ) {
+                                Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                StyledText(text = uiStr(R.string.download_txt_file), style = MaterialTheme.typography.labelMedium)
+                            }
+                        }
                     }
-                )
+                }
                 if (!msg.createdAt.isNullOrBlank()) {
                     Text(
                         text = msg.createdAt,

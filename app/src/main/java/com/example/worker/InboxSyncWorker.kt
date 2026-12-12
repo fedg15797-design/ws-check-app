@@ -139,10 +139,14 @@ class InboxSyncWorker(
             if (newestAdminReply != null) {
                 val lastSupportId = container.prefs.getLastSeenSupportMsgId()
                 if (newestAdminReply.id != lastSupportId) {
+                    val replyBody = newestAdminReply.text.ifBlank {
+                        newestAdminReply.fileName?.let { "📄 $it" }
+                            ?: localeState.getString(localized, R.string.support_chat_title)
+                    }
                     showNotification(
                         context = applicationContext,
                         title = localeState.getString(localized, R.string.notif_support_from_admin_title),
-                        body = newestAdminReply.text,
+                        body = replyBody,
                         notificationId = 3000 + (newestAdminReply.id.hashCode() and 0x7FFF),
                         target = "support"
                     )

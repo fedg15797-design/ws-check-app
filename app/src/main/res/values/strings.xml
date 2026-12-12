@@ -27,7 +27,7 @@
     <string name="theme_dark">Dark</string>
     <string name="english">English</string>
     <string name="bengali">বাংলা (Bengali)</string>
-    <string name="network_error">Network error. Please check your connection and try again.</string>
+    <string name="network_error">no internet connection</string>
 
     <!-- Auth: Register & Login -->
     <string name="create_account">Create Account</string>
@@ -313,10 +313,10 @@
     <string name="output_tab_error">Error</string>
     <string name="output_waiting">Waiting for checked numbers...</string>
 
-    <!-- Support Chat (Text-only) -->
+    <!-- Support Chat -->
     <string name="btn_support">💬 Support</string>
     <string name="support_chat_title">Support Chat</string>
-    <string name="support_text_only_note">Text messages only. Send your message to admin below.</string>
+    <string name="support_text_only_note">Users send text messages only. Admin can also send .txt files.</string>
     <string name="support_empty_hint">No messages yet. Write a message below to contact Admin.</string>
     <string name="support_input_hint">Write a message...</string>
     <string name="support_you_label">You</string>
@@ -327,6 +327,10 @@
     <string name="support_open_chat_btn">Open Chat</string>
     <string name="support_unread_count">%d new</string>
     <string name="support_chat_with_user">Chat: %1$s (%2$s)</string>
+    <string name="attach_txt_file">Attach .txt</string>
+    <string name="only_txt_allowed">Only .txt files can be attached.</string>
+    <string name="download_txt_file">Download .txt</string>
+    <string name="support_file_downloaded">Saved %s to Downloads</string>
 
     <!-- Admin Database Connect, Backup & Restore -->
     <string name="nav_database">🗄️ Database</string>
@@ -371,4 +375,5 @@
     <string name="db_guide_view_btn">View Guide (.txt)</string>
     <string name="db_guide_share_btn">Share .txt</string>
     <string name="db_guide_saved">Saved guide to Downloads: %s</string>
+    <string name="developer_credit">Developer Limon</string>
 </resources>

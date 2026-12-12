@@ -1,9 +1,11 @@
 package com.example.data.repository
 
+import com.example.Config
 import com.example.data.local.SecurePreferences
 import com.example.data.model.*
 import com.example.data.remote.*
 import com.squareup.moshi.Moshi
+import com.squareup.moshi.Types
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -51,8 +53,34 @@ class WaRepository(
         prefs.clearToken()
     }
 
-    suspend fun getMe(): Result<MeResponse> = safeCall { api.getMe() }
-    suspend fun getMyLimit(): Result<LimitResponse> = safeCall { api.getMyLimit() }
+    private val inboxListAdapter = moshi.adapter<List<InboxMessageDto>>(
+        Types.newParameterizedType(List::class.java, InboxMessageDto::class.java)
+    )
+    private val supportListAdapter = moshi.adapter<List<SupportMessageDto>>(
+        Types.newParameterizedType(List::class.java, SupportMessageDto::class.java)
+    )
+
+    suspend fun getMe(): Result<MeResponse> = safeCall {
+        val res = api.getMe()
+        runCatching { prefs.saveMeJson(moshi.adapter(MeResponse::class.java).toJson(res)) }
+        res
+    }
+
+    suspend fun getCachedMe(): MeResponse? {
+        val json = prefs.getMeJson() ?: return null
+        return runCatching { moshi.adapter(MeResponse::class.java).fromJson(json) }.getOrNull()
+    }
+
+    suspend fun getMyLimit(): Result<LimitResponse> = safeCall {
+        val res = api.getMyLimit()
+        runCatching { prefs.saveLimitJson(moshi.adapter(LimitResponse::class.java).toJson(res)) }
+        res
+    }
+
+    suspend fun getCachedLimit(): LimitResponse? {
+        val json = prefs.getLimitJson() ?: return null
+        return runCatching { moshi.adapter(LimitResponse::class.java).fromJson(json) }.getOrNull()
+    }
 
     suspend fun getLastResult(): Result<LastResultResponse> = safeCall {
         val res = api.getLastResult()
@@ -77,7 +105,17 @@ class WaRepository(
         }
     }
 
-    suspend fun getInbox(): Result<List<InboxMessageDto>> = safeCall { api.getInbox() }
+    suspend fun getInbox(): Result<List<InboxMessageDto>> = safeCall {
+        val list = api.getInbox()
+        runCatching { prefs.saveInboxJson(inboxListAdapter.toJson(list)) }
+        list
+    }
+
+    suspend fun getCachedInbox(): List<InboxMessageDto> {
+        val json = prefs.getInboxJson() ?: return emptyList()
+        return runCatching { inboxListAdapter.fromJson(json) }.getOrNull() ?: emptyList()
+    }
+
     suspend fun markInboxRead(id: String): Result<SimpleOkResponse> = safeCall { api.markInboxRead(id) }
 
     suspend fun startCheckText(text: String): Result<StartCheckResponse> =
@@ -158,7 +196,16 @@ class WaRepository(
 
     // --- Support Chat ---
     suspend fun getMySupportMessages(peek: Boolean = false): Result<List<SupportMessageDto>> =
-        safeCall { api.getMySupportMessages(if (peek) "1" else null) }
+        safeCall {
+            val list = api.getMySupportMessages(if (peek) "1" else null)
+            runCatching { prefs.saveSupportJson(supportListAdapter.toJson(list)) }
+            list
+        }
+
+    suspend fun getCachedSupportMessages(): List<SupportMessageDto> {
+        val json = prefs.getSupportJson() ?: return emptyList()
+        return runCatching { supportListAdapter.fromJson(json) }.getOrNull() ?: emptyList()
+    }
 
     suspend fun sendMySupportMessage(text: String): Result<SupportMessageDto> =
         safeCall { api.sendMySupportMessage(SendSupportMessageRequest(text.trim())) }
@@ -169,8 +216,24 @@ class WaRepository(
     suspend fun getAdminSupportMessages(userId: String): Result<AdminSupportMessagesResponse> =
         safeCall { api.getAdminSupportMessages(userId.trim()) }
 
-    suspend fun sendAdminSupportMessage(userId: String, text: String): Result<SupportMessageDto> =
-        safeCall { api.sendAdminSupportMessage(userId.trim(), SendSupportMessageRequest(text.trim())) }
+    suspend fun sendAdminSupportMessage(
+        userId: String,
+        text: String,
+        filePart: MultipartBody.Part? = null
+    ): Result<SupportMessageDto> =
+        safeCall {
+            val textBody = text.trim().toRequestBody("text/plain".toMediaTypeOrNull())
+            api.sendAdminSupportMessage(userId.trim(), textBody, filePart)
+        }
+
+    suspend fun downloadSupportFile(fileUrl: String): Result<ByteArray> =
+        safeCall {
+            val resolved = Config.resolveMediaUrl(fileUrl) ?: error("Invalid file URL")
+            val resp = api.downloadFile(resolved)
+            val body = resp.body()
+            if (!resp.isSuccessful || body == null) error("Download failed")
+            body.bytes()
+        }
 
     // --- Database ---
     suspend fun getDatabaseStatus(): Result<DatabaseStatusResponse> =

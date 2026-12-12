@@ -11,16 +11,18 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.rememberDrawerState
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.VerifiedUser
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -30,12 +32,14 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.example.ui.components.BlockedGateScreen
+import com.example.ui.components.StyledText
 import com.example.ui.navigation.Route
 import com.example.ui.screens.admin.*
 import com.example.ui.screens.auth.CreateAccountScreen
 import com.example.ui.screens.auth.LoginScreen
 import com.example.ui.screens.user.*
 import com.example.ui.theme.WaCheckerTheme
+import com.example.ui.theme.WaGreen
 import com.example.ui.viewmodel.AdminViewModel
 import com.example.ui.viewmodel.AppViewModel
 import com.example.ui.viewmodel.AuthDest
@@ -43,6 +47,7 @@ import com.example.util.AppLocaleState
 import com.example.util.LocalAppLocale
 import com.example.util.uiStr
 import com.example.util.withLocale
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -125,14 +130,61 @@ fun WaCheckerRoot(
         }
     }
 
+    var showLaunchSplash by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) {
+        delay(1400)
+        showLaunchSplash = false
+    }
+
     CompositionLocalProvider(LocalAppLocale provides localeState) {
         WaCheckerTheme(darkTheme = darkTheme) {
-            when (state.authDest) {
-                AuthDest.CHECKING -> {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
+            if (showLaunchSplash || state.authDest == AuthDest.CHECKING) {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    Box(
+                        modifier = Modifier.fillMaxSize().padding(24.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(24.dp),
+                                color = WaGreen,
+                                modifier = Modifier.size(84.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Default.VerifiedUser,
+                                        contentDescription = uiStr(R.string.app_name),
+                                        tint = Color(0xFF03210E),
+                                        modifier = Modifier.size(46.dp)
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.height(4.dp))
+                            StyledText(
+                                text = uiStr(R.string.app_name),
+                                style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onBackground
+                            )
+                            StyledText(
+                                text = uiStr(R.string.developer_credit),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(Modifier.height(12.dp))
+                            CircularProgressIndicator(color = WaGreen, modifier = Modifier.size(28.dp))
+                        }
                     }
                 }
+            } else when (state.authDest) {
+                AuthDest.CHECKING -> Unit
                 AuthDest.AUTH -> {
                     val authNav = rememberNavController()
                     NavHost(navController = authNav, startDestination = Route.Login) {
@@ -348,7 +400,8 @@ private fun MainAuthenticatedShell(
                     state = state,
                     onBack = { navController.popBackStack() },
                     onLoad = { appViewModel.loadSupportMessages() },
-                    onSend = { text -> appViewModel.sendSupportMessage(text) }
+                    onSend = { text -> appViewModel.sendSupportMessage(text) },
+                    onDownloadFile = { url, name -> appViewModel.downloadSupportTxtFile(url, name) }
                 )
             }
             composable<Route.Settings> {
@@ -660,7 +713,8 @@ private fun MainAuthenticatedShell(
                     userId = route.userId,
                     state = adminState,
                     onLoadChat = { uid -> adminViewModel.openSupportChat(uid) },
-                    onSendReply = { uid, txt -> adminViewModel.sendAdminSupportReply(uid, txt) },
+                    onSendReply = { uid, txt, uri, reset -> adminViewModel.sendAdminSupportReply(uid, txt, uri, reset) },
+                    onDownloadFile = { url, name -> adminViewModel.downloadSupportTxtFile(url, name) },
                     onBack = { navController.popBackStack() }
                 )
             }

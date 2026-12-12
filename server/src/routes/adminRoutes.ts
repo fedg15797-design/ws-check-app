@@ -864,7 +864,7 @@ adminRouter.post('/database/restore', async (req, res) => {
   }
 });
 
-// --- Support Chat (Text-only 1-to-1 with Users) ---
+// --- Support Chat (Admin can send .txt file or text; users are text-only) ---
 adminRouter.get('/support/threads', async (_req, res) => {
   const rows = await pool.query(`
     SELECT
@@ -872,12 +872,13 @@ adminRouter.get('/support/threads', async (_req, res) => {
       u.username,
       u.email,
       latest.text AS last_message,
+      latest.file_name AS last_file_name,
       latest.sender_role AS last_sender_role,
       latest.created_at AS last_message_at,
       COALESCE(unread.cnt, 0)::int AS unread_count
     FROM users u
     JOIN LATERAL (
-      SELECT text, sender_role, created_at
+      SELECT text, file_name, sender_role, created_at
       FROM support_messages sm
       WHERE sm.user_id = u.id
       ORDER BY sm.created_at DESC
@@ -893,15 +894,20 @@ adminRouter.get('/support/threads', async (_req, res) => {
   `);
 
   res.json(
-    rows.rows.map((r) => ({
-      userId: String(r.user_id),
-      username: String(r.username),
-      email: String(r.email),
-      lastMessage: String(r.last_message ?? ''),
-      lastSenderRole: String(r.last_sender_role ?? 'user'),
-      lastMessageAt: formatDhakaDateTime(r.last_message_at),
-      unreadCount: Number(r.unread_count ?? 0),
-    }))
+    rows.rows.map((r) => {
+      const txt = String(r.last_message ?? '').trim();
+      const fname = r.last_file_name ? String(r.last_file_name) : '';
+      const preview = txt || (fname ? `[TXT] ${fname}` : '');
+      return {
+        userId: String(r.user_id),
+        username: String(r.username),
+        email: String(r.email),
+        lastMessage: preview,
+        lastSenderRole: String(r.last_sender_role ?? 'user'),
+        lastMessageAt: formatDhakaDateTime(r.last_message_at),
+        unreadCount: Number(r.unread_count ?? 0),
+      };
+    })
   );
 });
 
@@ -922,7 +928,7 @@ adminRouter.get('/support/:userId/messages', async (req, res) => {
   );
 
   const msgRes = await pool.query(
-    `SELECT id, user_id, sender_role, sender_admin_id, text, read_by_admin, read_by_user, created_at
+    `SELECT id, user_id, sender_role, sender_admin_id, text, file_url, file_name, read_by_admin, read_by_user, created_at
      FROM support_messages
      WHERE user_id = $1
      ORDER BY created_at ASC
@@ -944,7 +950,9 @@ adminRouter.get('/support/:userId/messages', async (req, res) => {
       userId: String(r.user_id),
       senderRole: String(r.sender_role),
       senderAdminId: r.sender_admin_id ? String(r.sender_admin_id) : null,
-      text: String(r.text),
+      text: String(r.text ?? ''),
+      fileUrl: r.file_url ? String(r.file_url) : null,
+      fileName: r.file_name ? String(r.file_name) : null,
       readByAdmin: Boolean(r.read_by_admin),
       readByUser: Boolean(r.read_by_user),
       createdAt: formatDhakaDateTime(r.created_at),
@@ -952,16 +960,36 @@ adminRouter.get('/support/:userId/messages', async (req, res) => {
   });
 });
 
-adminRouter.post('/support/:userId/messages', async (req, res) => {
+adminRouter.post('/support/:userId/messages', mediaUpload.single('file'), async (req, res) => {
   const userId = req.params.userId.trim();
   const text = String(req.body?.text ?? '').trim();
-  if (!text) {
-    sendError(res, 400, 'BAD_INPUT', 'Message text is required.');
+
+  if (!text && !req.file) {
+    sendError(res, 400, 'BAD_INPUT', 'Message text or a .txt file is required.');
     return;
   }
   if (text.length > 2000) {
     sendError(res, 400, 'BAD_INPUT', 'Message text must be 2000 characters or less.');
     return;
+  }
+
+  let fileUrl: string | null = null;
+  let fileName: string | null = null;
+
+  if (req.file) {
+    const ext = path.extname(req.file.originalname || '').toLowerCase();
+    const isTxtMime = (req.file.mimetype || '').toLowerCase().startsWith('text/plain');
+    if (ext !== '.txt' && !isTxtMime) {
+      sendError(res, 400, 'BAD_INPUT', 'Only .txt files can be attached in Support Chat.');
+      return;
+    }
+    const cleanBase = path.basename(req.file.originalname || 'support_file.txt').replace(/[^A-Za-z0-9._-]/g, '_');
+    const displayFileName = cleanBase.toLowerCase().endsWith('.txt') ? cleanBase : `${cleanBase}.txt`;
+    const storedName = `support_${Date.now()}_${crypto.randomBytes(6).toString('hex')}.txt`;
+    fs.mkdirSync(config.mediaDir, { recursive: true });
+    fs.writeFileSync(path.join(config.mediaDir, storedName), req.file.buffer);
+    fileUrl = `/media/${storedName}`;
+    fileName = displayFileName;
   }
 
   const userExists = await pool.query('SELECT 1 FROM users WHERE id = $1', [userId]);
@@ -971,10 +999,10 @@ adminRouter.post('/support/:userId/messages', async (req, res) => {
   }
 
   const inserted = await pool.query(
-    `INSERT INTO support_messages (user_id, sender_role, sender_admin_id, text, read_by_admin, read_by_user)
-     VALUES ($1, 'admin', $2, $3, TRUE, FALSE)
-     RETURNING id, user_id, sender_role, sender_admin_id, text, read_by_admin, read_by_user, created_at`,
-    [userId, req.auth!.userId, text]
+    `INSERT INTO support_messages (user_id, sender_role, sender_admin_id, text, file_url, file_name, read_by_admin, read_by_user)
+     VALUES ($1, 'admin', $2, $3, $4, $5, TRUE, FALSE)
+     RETURNING id, user_id, sender_role, sender_admin_id, text, file_url, file_name, read_by_admin, read_by_user, created_at`,
+    [userId, req.auth!.userId, text, fileUrl, fileName]
   );
   const r = inserted.rows[0];
   const dto = {
@@ -982,7 +1010,9 @@ adminRouter.post('/support/:userId/messages', async (req, res) => {
     userId: String(r.user_id),
     senderRole: String(r.sender_role),
     senderAdminId: r.sender_admin_id ? String(r.sender_admin_id) : null,
-    text: String(r.text),
+    text: String(r.text ?? ''),
+    fileUrl: r.file_url ? String(r.file_url) : null,
+    fileName: r.file_name ? String(r.file_name) : null,
     readByAdmin: Boolean(r.read_by_admin),
     readByUser: Boolean(r.read_by_user),
     createdAt: formatDhakaDateTime(r.created_at),
@@ -990,6 +1020,6 @@ adminRouter.post('/support/:userId/messages', async (req, res) => {
 
   emitToUser(userId, 'support_message', dto);
   emitToAdmins('support_message', dto);
-  await logActivity(req.auth!.userId, 'support_reply', userId);
+  await logActivity(req.auth!.userId, 'support_reply', userId, { hasFile: Boolean(fileUrl) });
   res.status(201).json(dto);
 });

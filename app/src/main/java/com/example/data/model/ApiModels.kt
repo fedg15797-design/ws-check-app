@@ -325,14 +325,16 @@ data class GrantPremiumResponse(
     val dailyLimit: Int = 0
 )
 
-// --- Support Chat (Text Only) ---
+// --- Support Chat ---
 @JsonClass(generateAdapter = true)
 data class SupportMessageDto(
     val id: String,
     val userId: String,
     val senderRole: String,
     val senderAdminId: String? = null,
-    val text: String,
+    val text: String = "",
+    val fileUrl: String? = null,
+    val fileName: String? = null,
     val readByAdmin: Boolean = false,
     val readByUser: Boolean = false,
     val createdAt: String? = null

@@ -232,11 +232,15 @@ export async function runMigrations(): Promise<void> {
       user_id VARCHAR(9) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       sender_role TEXT NOT NULL CHECK (sender_role IN ('user', 'admin')),
       sender_admin_id VARCHAR(9) REFERENCES users(id) ON DELETE SET NULL,
-      text TEXT NOT NULL,
+      text TEXT NOT NULL DEFAULT '',
+      file_url TEXT,
+      file_name TEXT,
       read_by_admin BOOLEAN NOT NULL DEFAULT FALSE,
       read_by_user BOOLEAN NOT NULL DEFAULT FALSE,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+    ALTER TABLE support_messages ADD COLUMN IF NOT EXISTS file_url TEXT;
+    ALTER TABLE support_messages ADD COLUMN IF NOT EXISTS file_name TEXT;
     CREATE INDEX IF NOT EXISTS idx_support_user_created ON support_messages (user_id, created_at ASC);
     CREATE INDEX IF NOT EXISTS idx_support_unread_admin ON support_messages (user_id) WHERE sender_role = 'user' AND read_by_admin = FALSE;
   `);
@@ -598,10 +602,21 @@ export async function restoreDatabaseBackup(payload: unknown): Promise<{
     const supportRows = Array.isArray(t.support_messages) ? t.support_messages : [];
     for (const sm of supportRows) {
       await client.query(
-        `INSERT INTO support_messages (id, user_id, sender_role, sender_admin_id, text, read_by_admin, read_by_user, created_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+        `INSERT INTO support_messages (id, user_id, sender_role, sender_admin_id, text, file_url, file_name, read_by_admin, read_by_user, created_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
          ON CONFLICT (id) DO NOTHING`,
-        [sm.id, sm.user_id, sm.sender_role, sm.sender_admin_id ?? null, sm.text, Boolean(sm.read_by_admin), Boolean(sm.read_by_user), sm.created_at ?? new Date().toISOString()]
+        [
+          sm.id,
+          sm.user_id,
+          sm.sender_role,
+          sm.sender_admin_id ?? null,
+          sm.text ?? '',
+          sm.file_url ?? null,
+          sm.file_name ?? null,
+          Boolean(sm.read_by_admin),
+          Boolean(sm.read_by_user),
+          sm.created_at ?? new Date().toISOString(),
+        ]
       );
     }
 

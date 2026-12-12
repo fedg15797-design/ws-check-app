@@ -133,7 +133,7 @@ interface WaApiService {
     @DELETE("admin/premium/{userId}")
     suspend fun removePremium(@Path("userId") userId: String): SimpleOkResponse
 
-    // --- Support Chat (Text Only) ---
+    // --- Support Chat ---
     @GET("me/support/messages")
     suspend fun getMySupportMessages(@Query("peek") peek: String? = null): List<SupportMessageDto>
 
@@ -146,11 +146,17 @@ interface WaApiService {
     @GET("admin/support/{userId}/messages")
     suspend fun getAdminSupportMessages(@Path("userId") userId: String): AdminSupportMessagesResponse
 
+    @Multipart
     @POST("admin/support/{userId}/messages")
     suspend fun sendAdminSupportMessage(
         @Path("userId") userId: String,
-        @Body body: SendSupportMessageRequest
+        @Part("text") text: RequestBody,
+        @Part file: MultipartBody.Part? = null
     ): SupportMessageDto
+
+    @Streaming
+    @GET
+    suspend fun downloadFile(@Url url: String): Response<ResponseBody>
 
     // --- Admin Database ---
     @GET("admin/database/status")

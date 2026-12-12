@@ -93,15 +93,49 @@ object NetworkModule {
                 httpStatus = throwable.code()
             )
         }
-        if (throwable is IOException) {
+        if (isNetworkConnectivityFailure(throwable)) {
             return ApiException(
-                code = "NETWORK_ERROR",
-                message = throwable.message ?: "Network error"
+                code = "NO_INTERNET",
+                message = "no internet connection",
+                httpStatus = 0
             )
+        }
+        val rawMsg = throwable.message.orEmpty()
+        val sanitized = if (looksLikeHostOrSocketError(rawMsg)) {
+            "no internet connection"
+        } else {
+            rawMsg.ifBlank { "Unexpected error" }
         }
         return ApiException(
             code = "UNKNOWN",
-            message = throwable.message ?: "Unexpected error"
+            message = sanitized
         )
+    }
+
+    private fun isNetworkConnectivityFailure(throwable: Throwable): Boolean {
+        var current: Throwable? = throwable
+        var depth = 0
+        while (current != null && depth < 10) {
+            if (current is IOException || looksLikeHostOrSocketError(current.message.orEmpty())) {
+                return true
+            }
+            current = current.cause
+            depth++
+        }
+        return false
+    }
+
+    private fun looksLikeHostOrSocketError(msg: String): Boolean {
+        if (msg.isBlank()) return false
+        val lower = msg.lowercase()
+        return lower.contains("unable to resolve host") ||
+            lower.contains("no address associated with hostname") ||
+            lower.contains("failed to connect") ||
+            lower.contains("network is unreachable") ||
+            lower.contains("software caused connection abort") ||
+            lower.contains("connection reset") ||
+            lower.contains("timeout") ||
+            lower.contains("eai_nodata") ||
+            lower.contains("enonet")
     }
 }

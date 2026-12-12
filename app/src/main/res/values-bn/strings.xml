@@ -27,7 +27,7 @@
     <string name="theme_dark">ডার্ক</string>
     <string name="english">English</string>
     <string name="bengali">বাংলা</string>
-    <string name="network_error">নেটওয়ার্ক সমস্যা। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</string>
+    <string name="network_error">no internet connection</string>
 
     <!-- Auth: Register & Login -->
     <string name="create_account">অ্যাকাউন্ট তৈরি</string>
@@ -313,10 +313,10 @@
     <string name="output_tab_error">ত্রুটি</string>
     <string name="output_waiting">চেক করা নাম্বারের ফলাফলের জন্য অপেক্ষা করা হচ্ছে...</string>
 
-    <!-- Support Chat (Text-only) -->
+    <!-- Support Chat -->
     <string name="btn_support">💬 সাপোর্ট</string>
     <string name="support_chat_title">সাপোর্ট চ্যাট</string>
-    <string name="support_text_only_note">শুধুমাত্র টেক্সট মেসেজ পাঠানো যাবে। নিচে অ্যাডমিনকে মেসেজ লিখুন।</string>
+    <string name="support_text_only_note">ইউজাররা শুধুমাত্র টেক্সট মেসেজ পাঠাতে পারবে। অ্যাডমিন .txt ফাইলও দিতে পারবে।</string>
     <string name="support_empty_hint">এখনো কোনো মেসেজ নেই। অ্যাডমিনের সাথে কথা বলতে নিচে মেসেজ লিখুন।</string>
     <string name="support_input_hint">মেসেজ লিখুন...</string>
     <string name="support_you_label">আপনি</string>
@@ -327,6 +327,10 @@
     <string name="support_open_chat_btn">চ্যাট খুলুন</string>
     <string name="support_unread_count">%d নতুন</string>
     <string name="support_chat_with_user">চ্যাট: %1$s (%2$s)</string>
+    <string name="attach_txt_file">.txt যুক্ত করুন</string>
+    <string name="only_txt_allowed">শুধুমাত্র .txt ফাইল যুক্ত করা যাবে।</string>
+    <string name="download_txt_file">.txt ডাউনলোড</string>
+    <string name="support_file_downloaded">Downloads-এ সেভ হয়েছে: %s</string>
 
     <!-- Admin Database Connect, Backup & Restore -->
     <string name="nav_database">🗄️ ডাটাবেজ</string>
@@ -371,4 +375,5 @@
     <string name="db_guide_view_btn">গাইড দেখুন (.txt)</string>
     <string name="db_guide_share_btn">.txt শেয়ার করুন</string>
     <string name="db_guide_saved">Downloads-এ গাইড সেভ হয়েছে: %s</string>
+    <string name="developer_credit">Developer Limon</string>
 </resources>

@@ -95,11 +95,14 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
                         val senderLabel = _state.value.supportThreads
                             .firstOrNull { it.userId == msg.userId }?.username
                             ?: msg.userId
-                        prefs.setLastSeenAdminSupportKey("${msg.userId}:${msg.createdAt}:${msg.text.hashCode()}")
+                        val notifBody = msg.text.ifBlank {
+                            msg.fileName?.let { "📄 $it" } ?: ""
+                        }
+                        prefs.setLastSeenAdminSupportKey("${msg.userId}:${msg.createdAt}:${notifBody.hashCode()}")
                         InboxSyncWorker.showNotification(
                             context = app,
                             title = ls.getString(ctx, R.string.notif_support_from_user_title, senderLabel),
-                            body = msg.text,
+                            body = notifBody,
                             notificationId = 4000 + (msg.id.hashCode() and 0x7FFF),
                             target = "admin_support",
                             targetUserId = msg.userId
@@ -767,12 +770,28 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun sendAdminSupportReply(userId: String, rawText: String) {
+    fun sendAdminSupportReply(userId: String, rawText: String, fileUri: Uri? = null, onSuccessReset: () -> Unit = {}) {
         val trimmed = rawText.trim()
-        if (trimmed.isEmpty()) return
+        if (trimmed.isEmpty() && fileUri == null) return
         viewModelScope.launch {
+            val (ctx, ls) = localeHelper()
+            var filePart: okhttp3.MultipartBody.Part? = null
+            if (fileUri != null) {
+                val fileName = FileHelper.getFileName(app, fileUri)
+                val mime = app.contentResolver.getType(fileUri).orEmpty().lowercase()
+                val isTxt = fileName.lowercase().endsWith(".txt") || mime.startsWith("text/plain")
+                if (!isTxt) {
+                    _state.update { it.copy(error = ls.getString(ctx, R.string.only_txt_allowed)) }
+                    return@launch
+                }
+                filePart = FileHelper.readUriAsMultipart(app, fileUri, "file").getOrNull()?.second
+                if (filePart == null) {
+                    _state.update { it.copy(error = ls.getString(ctx, R.string.file_processing_error)) }
+                    return@launch
+                }
+            }
             _state.update { it.copy(supportSending = true, error = null) }
-            repo.sendAdminSupportMessage(userId.trim(), trimmed)
+            repo.sendAdminSupportMessage(userId.trim(), trimmed, filePart)
                 .onSuccess { msg ->
                     _state.update { s ->
                         val updated = if (s.activeSupportMessages.any { it.id == msg.id }) {
@@ -782,10 +801,31 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
                         }
                         s.copy(supportSending = false, activeSupportMessages = updated)
                     }
+                    onSuccessReset()
                 }
                 .onFailure { e ->
                     _state.update { it.copy(supportSending = false, error = e.message) }
                 }
+        }
+    }
+
+    fun downloadSupportTxtFile(fileUrl: String, fileName: String) {
+        viewModelScope.launch {
+            val (ctx, ls) = localeHelper()
+            val safeName = if (fileName.lowercase().endsWith(".txt")) fileName else "$fileName.txt"
+            repo.downloadSupportFile(fileUrl)
+                .onSuccess { bytes ->
+                    FileHelper.saveToDownloads(app, safeName, "text/plain", bytes)
+                        .onSuccess { savedName ->
+                            android.widget.Toast.makeText(
+                                app,
+                                ls.getString(ctx, R.string.support_file_downloaded, savedName),
+                                android.widget.Toast.LENGTH_LONG
+                            ).show()
+                        }
+                        .onFailure { e -> _state.update { it.copy(error = e.message) } }
+                }
+                .onFailure { e -> _state.update { it.copy(error = e.message) } }
         }
     }
 }

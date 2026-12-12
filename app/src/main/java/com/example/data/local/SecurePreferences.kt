@@ -31,6 +31,10 @@ class SecurePreferences(private val context: Context) {
         val LAST_SEEN_SUPPORT_MSG_ID = stringPreferencesKey("last_seen_support_msg_id")
         val LAST_SEEN_ADMIN_SUPPORT_KEY = stringPreferencesKey("last_seen_admin_support_key")
         val CACHED_LAST_RESULT_JSON = stringPreferencesKey("cached_last_result_json")
+        val CACHED_ME_JSON = stringPreferencesKey("cached_me_json")
+        val CACHED_LIMIT_JSON = stringPreferencesKey("cached_limit_json")
+        val CACHED_INBOX_JSON = stringPreferencesKey("cached_inbox_json")
+        val CACHED_SUPPORT_JSON = stringPreferencesKey("cached_support_json")
     }
 
     companion object {
@@ -65,6 +69,11 @@ class SecurePreferences(private val context: Context) {
     suspend fun clearToken() {
         context.dataStore.edit { prefs ->
             prefs.remove(Keys.ENCRYPTED_TOKEN)
+            prefs.remove(Keys.CACHED_ME_JSON)
+            prefs.remove(Keys.CACHED_LIMIT_JSON)
+            prefs.remove(Keys.CACHED_INBOX_JSON)
+            prefs.remove(Keys.CACHED_SUPPORT_JSON)
+            prefs.remove(Keys.CACHED_LAST_RESULT_JSON)
         }
     }
 
@@ -117,6 +126,34 @@ class SecurePreferences(private val context: Context) {
 
     suspend fun getLastResultJson(): String? =
         context.dataStore.data.first()[Keys.CACHED_LAST_RESULT_JSON]
+
+    suspend fun saveMeJson(json: String) {
+        context.dataStore.edit { prefs -> prefs[Keys.CACHED_ME_JSON] = json }
+    }
+
+    suspend fun getMeJson(): String? =
+        context.dataStore.data.first()[Keys.CACHED_ME_JSON]
+
+    suspend fun saveLimitJson(json: String) {
+        context.dataStore.edit { prefs -> prefs[Keys.CACHED_LIMIT_JSON] = json }
+    }
+
+    suspend fun getLimitJson(): String? =
+        context.dataStore.data.first()[Keys.CACHED_LIMIT_JSON]
+
+    suspend fun saveInboxJson(json: String) {
+        context.dataStore.edit { prefs -> prefs[Keys.CACHED_INBOX_JSON] = json }
+    }
+
+    suspend fun getInboxJson(): String? =
+        context.dataStore.data.first()[Keys.CACHED_INBOX_JSON]
+
+    suspend fun saveSupportJson(json: String) {
+        context.dataStore.edit { prefs -> prefs[Keys.CACHED_SUPPORT_JSON] = json }
+    }
+
+    suspend fun getSupportJson(): String? =
+        context.dataStore.data.first()[Keys.CACHED_SUPPORT_JSON]
 
     private fun getOrCreateSecretKey(): SecretKey {
         val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }

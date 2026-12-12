@@ -154,10 +154,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                                 val lang = _uiState.value.language
                                 val localized = app.withLocale(lang)
                                 val localeState = AppLocaleState(lang, localized)
+                                val notifBody = event.message.text.ifBlank {
+                                    event.message.fileName?.let { "📄 $it" }
+                                        ?: localeState.getString(localized, R.string.support_chat_title)
+                                }
                                 InboxSyncWorker.showNotification(
                                     context = app,
                                     title = localeState.getString(localized, R.string.notif_support_from_admin_title),
-                                    body = event.message.text,
+                                    body = notifBody,
                                     notificationId = 3000 + (event.message.id.hashCode() and 0x7FFF),
                                     target = "support"
                                 )
@@ -176,9 +180,22 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 _uiState.update { it.copy(authDest = AuthDest.AUTH) }
                 return@launch
             }
-            val cached = repo.getCachedLastResult()
-            if (cached != null) {
-                _uiState.update { it.copy(lastResult = cached) }
+            val cachedMe = repo.getCachedMe()
+            val cachedLimit = repo.getCachedLimit()
+            val cachedInbox = repo.getCachedInbox()
+            val cachedSupport = repo.getCachedSupportMessages()
+            val cachedResult = repo.getCachedLastResult()
+            _uiState.update {
+                it.copy(
+                    authDest = if (cachedMe != null) AuthDest.MAIN else it.authDest,
+                    me = cachedMe ?: it.me,
+                    isBannedGate = cachedMe?.user?.banned ?: it.isBannedGate,
+                    isMaintenanceGate = (cachedMe?.maintenance == true && !cachedMe.isAdmin),
+                    limitInfo = cachedLimit ?: it.limitInfo,
+                    inbox = if (cachedInbox.isNotEmpty()) cachedInbox else it.inbox,
+                    supportMessages = if (cachedSupport.isNotEmpty()) cachedSupport else it.supportMessages,
+                    lastResult = cachedResult ?: it.lastResult
+                )
             }
             refreshMe(moveToMainOnSuccess = true)
         }
@@ -222,7 +239,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                                 it.copy(
                                     authDest = if (it.authDest == AuthDest.CHECKING) AuthDest.MAIN else it.authDest,
                                     isLoadingMe = false,
-                                    meError = apiErr?.message ?: err.message
+                                    meError = apiErr?.message ?: "no internet connection"
                                 )
                             }
                         }
@@ -723,9 +740,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // --- Support Chat (Text-only) ---
+    // --- Support Chat (User text-only; can view/download admin .txt files) ---
     fun loadSupportMessages() {
         viewModelScope.launch {
+            if (_uiState.value.supportMessages.isEmpty()) {
+                val cached = repo.getCachedSupportMessages()
+                if (cached.isNotEmpty()) {
+                    _uiState.update { it.copy(supportMessages = cached) }
+                }
+            }
             _uiState.update { it.copy(supportLoading = true, supportError = null) }
             repo.getMySupportMessages()
                 .onSuccess { list ->
@@ -756,6 +779,32 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 }
                 .onFailure { err ->
                     _uiState.update { it.copy(supportSending = false, supportError = err.message) }
+                }
+        }
+    }
+
+    fun downloadSupportTxtFile(fileUrl: String, fileName: String) {
+        viewModelScope.launch {
+            val lang = _uiState.value.language
+            val localized = app.withLocale(lang)
+            val localeState = AppLocaleState(lang, localized)
+            val safeName = if (fileName.lowercase().endsWith(".txt")) fileName else "$fileName.txt"
+            repo.downloadSupportFile(fileUrl)
+                .onSuccess { bytes ->
+                    FileHelper.saveToDownloads(app, safeName, "text/plain", bytes)
+                        .onSuccess { savedName ->
+                            android.widget.Toast.makeText(
+                                app,
+                                localeState.getString(localized, R.string.support_file_downloaded, savedName),
+                                android.widget.Toast.LENGTH_LONG
+                            ).show()
+                        }
+                        .onFailure { err ->
+                            _uiState.update { it.copy(supportError = err.message) }
+                        }
+                }
+                .onFailure { err ->
+                    _uiState.update { it.copy(supportError = err.message) }
                 }
         }
     }

@@ -237,7 +237,7 @@ userRouter.get('/me/support/messages', async (req, res) => {
     );
   }
   const rows = await pool.query(
-    `SELECT id, user_id, sender_role, sender_admin_id, text, read_by_admin, read_by_user, created_at
+    `SELECT id, user_id, sender_role, sender_admin_id, text, file_url, file_name, read_by_admin, read_by_user, created_at
      FROM support_messages
      WHERE user_id = $1
      ORDER BY created_at ASC
@@ -251,7 +251,9 @@ userRouter.get('/me/support/messages', async (req, res) => {
       userId: String(r.user_id),
       senderRole: String(r.sender_role),
       senderAdminId: r.sender_admin_id ? String(r.sender_admin_id) : null,
-      text: String(r.text),
+      text: String(r.text ?? ''),
+      fileUrl: r.file_url ? String(r.file_url) : null,
+      fileName: r.file_name ? String(r.file_name) : null,
       readByAdmin: Boolean(r.read_by_admin),
       readByUser: Boolean(r.read_by_user),
       createdAt: formatDhakaDateTime(r.created_at),
@@ -274,7 +276,7 @@ userRouter.post('/me/support/messages', async (req, res) => {
   const inserted = await pool.query(
     `INSERT INTO support_messages (user_id, sender_role, text, read_by_admin, read_by_user)
      VALUES ($1, 'user', $2, FALSE, TRUE)
-     RETURNING id, user_id, sender_role, sender_admin_id, text, read_by_admin, read_by_user, created_at`,
+     RETURNING id, user_id, sender_role, sender_admin_id, text, file_url, file_name, read_by_admin, read_by_user, created_at`,
     [auth.userId, text]
   );
   const r = inserted.rows[0];
@@ -283,7 +285,9 @@ userRouter.post('/me/support/messages', async (req, res) => {
     userId: String(r.user_id),
     senderRole: String(r.sender_role),
     senderAdminId: null,
-    text: String(r.text),
+    text: String(r.text ?? ''),
+    fileUrl: r.file_url ? String(r.file_url) : null,
+    fileName: r.file_name ? String(r.file_name) : null,
     readByAdmin: Boolean(r.read_by_admin),
     readByUser: Boolean(r.read_by_user),
     createdAt: formatDhakaDateTime(r.created_at),

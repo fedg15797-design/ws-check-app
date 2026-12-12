@@ -28,12 +28,6 @@ import com.example.util.uiText
 fun HomeScreen(
     state: MainUiState,
     onOpenDrawer: () -> Unit,
-    onNavigateConnectWa: () -> Unit,
-    onNavigateCheckNumbers: () -> Unit,
-    onNavigateMyLimit: () -> Unit,
-    onNavigateDownloadResults: () -> Unit,
-    onNavigateHowToUse: () -> Unit,
-    onNavigateAllNumberFile: () -> Unit,
     onNavigateInbox: () -> Unit,
     onNavigateSettings: () -> Unit,
     onRefresh: () -> Unit
@@ -229,65 +223,68 @@ fun HomeScreen(
                     }
                 }
 
-                // 7 Primary User Action Buttons
-                HomeActionButton(
-                    label = uiStr(R.string.btn_connect_wa),
-                    isPrimary = true,
-                    testTag = "home_btn_connect_wa",
-                    onClick = onNavigateConnectWa
-                )
-                HomeActionButton(
-                    label = uiStr(R.string.btn_check_numbers),
-                    isPrimary = true,
-                    testTag = "home_btn_check_numbers",
-                    onClick = onNavigateCheckNumbers
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    HomeActionButton(
-                        label = uiStr(R.string.btn_my_limit),
-                        modifier = Modifier.weight(1f),
-                        testTag = "home_btn_my_limit",
-                        onClick = onNavigateMyLimit
-                    )
-                    HomeActionButton(
-                        label = uiStr(R.string.btn_download_results),
-                        modifier = Modifier.weight(1f),
-                        testTag = "home_btn_download_results",
-                        onClick = onNavigateDownloadResults
-                    )
+                // Daily Limit Summary (if loaded)
+                state.limitInfo?.let { lim ->
+                    Card(
+                        shape = MaterialTheme.shapes.large,
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(18.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            StyledText(
+                                text = uiStr(R.string.your_daily_limit_status),
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            if (lim.unlimited) {
+                                ProfileRow(label = uiStr(R.string.todays_limit), value = uiStr(R.string.unlimited))
+                                ProfileRow(label = uiStr(R.string.checked), value = lim.used.toString())
+                            } else {
+                                ProfileRow(label = uiStr(R.string.todays_limit), value = lim.limit.toString())
+                                ProfileRow(label = uiStr(R.string.checked), value = lim.used.toString())
+                                ProfileRow(label = uiStr(R.string.remaining), value = lim.remaining.toString())
+                            }
+                        }
+                    }
                 }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                // 3-Line Menu Access Card (all user panel tools live inside ☰ Menu)
+                Card(
+                    shape = MaterialTheme.shapes.large,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
                 ) {
-                    HomeActionButton(
-                        label = uiStr(R.string.btn_how_to_use),
-                        modifier = Modifier.weight(1f),
-                        testTag = "home_btn_how_to_use",
-                        onClick = onNavigateHowToUse
-                    )
-                    HomeActionButton(
-                        label = uiStr(R.string.btn_all_number_file),
-                        modifier = Modifier.weight(1f),
-                        testTag = "home_btn_all_number_file",
-                        onClick = onNavigateAllNumberFile
-                    )
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        StyledText(
+                            text = uiStr(R.string.home_menu_hint_title),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        StyledText(
+                            text = uiStr(R.string.home_menu_hint_body),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Button(
+                            onClick = onOpenDrawer,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 52.dp)
+                                .testTag("home_open_menu_button"),
+                            shape = MaterialTheme.shapes.large,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = WaGreen,
+                                contentColor = Color(0xFF03210E)
+                            )
+                        ) {
+                            Icon(Icons.Default.Menu, contentDescription = null, modifier = Modifier.size(20.dp))
+                            Spacer(Modifier.width(8.dp))
+                            StyledText(text = uiStr(R.string.open_user_menu), style = MaterialTheme.typography.titleMedium)
+                        }
+                    }
                 }
-
-                HomeActionButton(
-                    label = if (state.unreadInboxCount > 0) {
-                        "${uiStr(R.string.btn_inbox)} (${state.unreadInboxCount})"
-                    } else {
-                        uiStr(R.string.btn_inbox)
-                    },
-                    testTag = "home_btn_inbox",
-                    onClick = onNavigateInbox
-                )
 
                 Spacer(modifier = Modifier.height(12.dp))
             }
@@ -311,46 +308,5 @@ private fun ProfileRow(label: String, value: String) {
             text = value,
             style = MaterialTheme.typography.bodyMedium
         )
-    }
-}
-
-@Composable
-private fun HomeActionButton(
-    label: String,
-    modifier: Modifier = Modifier,
-    isPrimary: Boolean = false,
-    testTag: String,
-    onClick: () -> Unit
-) {
-    if (isPrimary) {
-        Button(
-            onClick = onClick,
-            modifier = modifier
-                .fillMaxWidth()
-                .heightIn(min = 56.dp)
-                .testTag(testTag),
-            shape = MaterialTheme.shapes.large,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = WaGreen,
-                contentColor = Color(0xFF03210E)
-            )
-        ) {
-            StyledText(text = label, style = MaterialTheme.typography.titleMedium)
-        }
-    } else {
-        ElevatedButton(
-            onClick = onClick,
-            modifier = modifier
-                .fillMaxWidth()
-                .heightIn(min = 54.dp)
-                .testTag(testTag),
-            shape = MaterialTheme.shapes.large,
-            colors = ButtonDefaults.elevatedButtonColors(
-                containerColor = MaterialTheme.colorScheme.surface,
-                contentColor = MaterialTheme.colorScheme.onSurface
-            )
-        ) {
-            StyledText(text = label, style = MaterialTheme.typography.labelLarge, maxLines = 2)
-        }
     }
 }

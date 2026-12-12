@@ -1,11 +1,12 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import bcrypt from 'bcrypt';
 import { Router } from 'express';
 import multer from 'multer';
 import * as XLSX from 'xlsx';
 import { config } from '../config.js';
-import { logActivity, pool } from '../db.js';
+import { generateUniqueUserId, isProtectedRootAdmin, logActivity, pool } from '../db.js';
 import { requireAdmin, requireAuth, sendError } from '../middleware/auth.js';
 import { pushInboxMessage } from '../services/inboxService.js';
 import { formatDhakaDateTime, parseDurationMs } from '../utils/parsers.js';
@@ -215,7 +216,7 @@ adminRouter.post('/users/:id/ban', async (req, res) => {
     return;
   }
   const u = userRes.rows[0];
-  if (u.is_admin) {
+  if (u.is_admin || isProtectedRootAdmin(String(u.email), String(u.username))) {
     sendError(res, 403, 'FORBIDDEN', 'Admins cannot be banned.');
     return;
   }
@@ -537,6 +538,79 @@ adminRouter.get('/admins', async (_req, res) => {
 
 adminRouter.post('/admins', async (req, res) => {
   const userId = String(req.body?.userId ?? '').trim();
+  const username = String(req.body?.username ?? '').trim();
+  const email = String(req.body?.email ?? '').trim();
+  const password = String(req.body?.password ?? '');
+
+  // Mode 1: Create new admin account via username, email, and password
+  if (!userId && (username || email || password)) {
+    if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) {
+      sendError(res, 400, 'BAD_INPUT', 'Username must be 3-20 characters (letters, numbers, _ only).');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      sendError(res, 400, 'BAD_INPUT', 'Invalid email address.');
+      return;
+    }
+    if (password.length < 8) {
+      sendError(res, 400, 'BAD_INPUT', 'Password must be at least 8 characters.');
+      return;
+    }
+
+    const existingUser = await pool.query(
+      'SELECT 1 FROM users WHERE LOWER(username) = LOWER($1) LIMIT 1',
+      [username]
+    );
+    if ((existingUser.rowCount ?? 0) > 0) {
+      sendError(res, 409, 'USERNAME_TAKEN', 'Username is already taken.');
+      return;
+    }
+
+    const existingEmail = await pool.query(
+      'SELECT 1 FROM users WHERE LOWER(email) = LOWER($1) LIMIT 1',
+      [email]
+    );
+    if ((existingEmail.rowCount ?? 0) > 0) {
+      sendError(res, 409, 'EMAIL_TAKEN', 'Email is already registered.');
+      return;
+    }
+
+    const newUserId = await generateUniqueUserId();
+    const hash = await bcrypt.hash(password, 10);
+    const inserted = await pool.query(
+      `INSERT INTO users (id, username, email, password_hash)
+       VALUES ($1, $2, $3, $4)
+       RETURNING id, username, email, banned, joined_at`,
+      [newUserId, username, email, hash]
+    );
+
+    await pool.query(
+      `INSERT INTO admins (user_id, is_root) VALUES ($1, FALSE)
+       ON CONFLICT (user_id) DO NOTHING`,
+      [newUserId]
+    );
+    await logActivity(req.auth!.userId, 'add_admin', newUserId, { mode: 'create', username, email });
+
+    const u = inserted.rows[0];
+    res.status(201).json({
+      ok: true,
+      user: {
+        id: String(u.id),
+        username: String(u.username),
+        email: String(u.email),
+        banned: Boolean(u.banned),
+        joinedAt: formatDhakaDateTime(u.joined_at),
+      },
+    });
+    return;
+  }
+
+  // Mode 2: Promote existing user by ID
+  if (!userId) {
+    sendError(res, 400, 'BAD_INPUT', 'Provide username, email and password, or a User ID.');
+    return;
+  }
+
   const userRes = await pool.query(
     'SELECT id, username, email, banned, joined_at FROM users WHERE id = $1',
     [userId]
@@ -551,7 +625,7 @@ adminRouter.post('/admins', async (req, res) => {
      ON CONFLICT (user_id) DO NOTHING`,
     [userId]
   );
-  await logActivity(req.auth!.userId, 'add_admin', userId);
+  await logActivity(req.auth!.userId, 'add_admin', userId, { mode: 'promote' });
 
   const u = userRes.rows[0];
   res.json({
@@ -580,7 +654,7 @@ adminRouter.delete('/admins/:userId', async (req, res) => {
     return;
   }
   const row = adminRes.rows[0];
-  if (row.is_root) {
+  if (row.is_root || isProtectedRootAdmin(String(row.email), String(row.username))) {
     sendError(res, 403, 'FORBIDDEN', 'This admin cannot be removed (root admin).');
     return;
   }

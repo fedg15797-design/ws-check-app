@@ -8,13 +8,18 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AdminPanelSettings
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.ui.components.*
@@ -294,42 +299,116 @@ fun AdminAddAdminScreen(
     state: AdminUiState,
     onClear: () -> Unit,
     onAddAdmin: (String) -> Unit,
+    onAddAdminWithCredentials: (String, String, String) -> Unit,
     onCancel: () -> Unit,
     onOpenDrawer: () -> Unit,
     onBackToHome: () -> Unit
 ) {
     LaunchedEffect(Unit) { onClear() }
+    var mode by remember { mutableIntStateOf(0) } // 0 = credentials, 1 = userId
+    var username by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var passwordVisible by remember { mutableStateOf(false) }
     var userId by remember { mutableStateOf("") }
+
     AdminScaffold(uiStr(R.string.nav_add_admin), onOpenDrawer, onBackToHome) { padding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Card(modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge) {
                 Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = mode == 0,
+                            onClick = { mode = 0; onClear() },
+                            label = { StyledText(uiStr(R.string.add_admin_mode_credentials), maxLines = 1) },
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("add_admin_tab_credentials")
+                        )
+                        FilterChip(
+                            selected = mode == 1,
+                            onClick = { mode = 1; onClear() },
+                            label = { StyledText(uiStr(R.string.add_admin_mode_userid), maxLines = 1) },
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("add_admin_tab_userid")
+                        )
+                    }
+
                     state.error?.let { ErrorBannerCard(it) }
                     state.message?.let {
                         Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.primaryContainer) {
                             StyledText(text = it, modifier = Modifier.fillMaxWidth().padding(14.dp))
                         }
                     }
-                    OutlinedTextField(
-                        value = userId,
-                        onValueChange = { userId = it },
-                        label = { StyledText(uiStr(R.string.user_id_label)) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth().testTag("add_admin_id_input")
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f).height(48.dp)) {
-                            StyledText(uiStr(R.string.cancel))
+
+                    if (mode == 0) {
+                        OutlinedTextField(
+                            value = username,
+                            onValueChange = { username = it },
+                            label = { StyledText(uiStr(R.string.username)) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth().testTag("add_admin_username_input")
+                        )
+                        OutlinedTextField(
+                            value = email,
+                            onValueChange = { email = it },
+                            label = { StyledText(uiStr(R.string.email)) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth().testTag("add_admin_email_input")
+                        )
+                        OutlinedTextField(
+                            value = password,
+                            onValueChange = { password = it },
+                            label = { StyledText(uiStr(R.string.password)) },
+                            singleLine = true,
+                            visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                            trailingIcon = {
+                                IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                                    Icon(
+                                        imageVector = if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                                        contentDescription = uiStr(if (passwordVisible) R.string.hide_password else R.string.show_password)
+                                    )
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth().testTag("add_admin_password_input")
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f).height(48.dp)) {
+                                StyledText(uiStr(R.string.cancel))
+                            }
+                            Button(
+                                onClick = { onAddAdminWithCredentials(username, email, password) },
+                                enabled = username.isNotBlank() && email.isNotBlank() && password.isNotBlank() && !state.loading,
+                                modifier = Modifier.weight(1f).height(48.dp).testTag("add_admin_submit")
+                            ) {
+                                StyledText(uiStr(R.string.submit))
+                            }
                         }
-                        Button(
-                            onClick = { onAddAdmin(userId) },
-                            enabled = userId.isNotBlank() && !state.loading,
-                            modifier = Modifier.weight(1f).height(48.dp).testTag("add_admin_submit")
-                        ) {
-                            StyledText(uiStr(R.string.submit))
+                    } else {
+                        OutlinedTextField(
+                            value = userId,
+                            onValueChange = { userId = it },
+                            label = { StyledText(uiStr(R.string.user_id_label)) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth().testTag("add_admin_id_input")
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f).height(48.dp)) {
+                                StyledText(uiStr(R.string.cancel))
+                            }
+                            Button(
+                                onClick = { onAddAdmin(userId) },
+                                enabled = userId.isNotBlank() && !state.loading,
+                                modifier = Modifier.weight(1f).height(48.dp).testTag("add_admin_id_submit")
+                            ) {
+                                StyledText(uiStr(R.string.submit))
+                            }
                         }
                     }
                 }
@@ -349,49 +428,84 @@ fun AdminRemoveAdminScreen(
 ) {
     LaunchedEffect(Unit) { onLoadAdmins() }
     var userId by remember { mutableStateOf("") }
-    var showConfirm by remember { mutableStateOf(false) }
+    var pendingRemoveId by remember { mutableStateOf<String?>(null) }
 
-    if (showConfirm) {
+    pendingRemoveId?.let { target ->
         ConfirmDialog(
             title = uiStr(R.string.nav_remove_admin),
             message = uiStr(R.string.remove_admin_confirm),
             isDestructive = true,
-            onConfirm = { showConfirm = false; onRemoveAdmin(userId) },
-            onDismiss = { showConfirm = false }
+            onConfirm = { pendingRemoveId = null; onRemoveAdmin(target) },
+            onDismiss = { pendingRemoveId = null }
         )
     }
 
     AdminScaffold(uiStr(R.string.nav_remove_admin), onOpenDrawer, onBackToHome) { padding ->
-        Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp),
+            contentPadding = PaddingValues(vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Card(modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge) {
-                Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    state.error?.let { ErrorBannerCard(it) }
-                    state.message?.let {
-                        Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.primaryContainer) {
-                            StyledText(text = it, modifier = Modifier.fillMaxWidth().padding(14.dp))
+            item {
+                Card(modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge) {
+                    Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        state.error?.let { ErrorBannerCard(it) }
+                        state.message?.let {
+                            Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.primaryContainer) {
+                                StyledText(text = it, modifier = Modifier.fillMaxWidth().padding(14.dp))
+                            }
+                        }
+                        OutlinedTextField(
+                            value = userId,
+                            onValueChange = { userId = it },
+                            label = { StyledText(uiStr(R.string.user_id_label)) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth().testTag("remove_admin_id_input")
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f).height(48.dp)) {
+                                StyledText(uiStr(R.string.cancel))
+                            }
+                            Button(
+                                onClick = { pendingRemoveId = userId },
+                                enabled = userId.isNotBlank() && !state.loading,
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                                modifier = Modifier.weight(1f).height(48.dp).testTag("remove_admin_submit")
+                            ) {
+                                StyledText(uiStr(R.string.submit))
+                            }
                         }
                     }
-                    OutlinedTextField(
-                        value = userId,
-                        onValueChange = { userId = it },
-                        label = { StyledText(uiStr(R.string.user_id_label)) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth().testTag("remove_admin_id_input")
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f).height(48.dp)) {
-                            StyledText(uiStr(R.string.cancel))
+                }
+            }
+            items(state.admins, key = { it.userId }) { admin ->
+                Card(modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth(), shape = MaterialTheme.shapes.large) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(16.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = "${if (admin.isRoot) "🔒 " else ""}${admin.username} (#${admin.userId})",
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            admin.email?.let { Text(text = it, style = MaterialTheme.typography.bodySmall) }
+                            if (admin.isRoot) {
+                                StyledText(
+                                    text = uiStr(R.string.permanent_root_admin),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
                         }
-                        Button(
-                            onClick = { showConfirm = true },
-                            enabled = userId.isNotBlank() && !state.loading,
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                            modifier = Modifier.weight(1f).height(48.dp).testTag("remove_admin_submit")
-                        ) {
-                            StyledText(uiStr(R.string.submit))
+                        if (admin.isRoot) {
+                            Icon(Icons.Default.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        } else {
+                            TextButton(onClick = { pendingRemoveId = admin.userId }) {
+                                StyledText(uiStr(R.string.delete), color = MaterialTheme.colorScheme.error)
+                            }
                         }
                     }
                 }
@@ -425,12 +539,19 @@ fun AdminListScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column {
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(
                                     text = "${if (admin.isRoot) "🔒 " else ""}${admin.username} (#${admin.userId})",
                                     style = MaterialTheme.typography.titleMedium
                                 )
                                 admin.email?.let { Text(text = it, style = MaterialTheme.typography.bodySmall) }
+                                if (admin.isRoot) {
+                                    StyledText(
+                                        text = uiStr(R.string.permanent_root_admin),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
                             }
                             Icon(Icons.Default.AdminPanelSettings, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         }

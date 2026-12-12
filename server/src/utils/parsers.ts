@@ -19,6 +19,20 @@ export function parseNumbersFromText(text: string): string[] {
   return out;
 }
 
+export function normalizePhoneForPairing(raw: string): string {
+  let digits = raw.replace(/\D/g, '');
+  if (digits.startsWith('00')) {
+    digits = digits.slice(2);
+  }
+  if (/^01[3-9]\d{8}$/.test(digits)) {
+    return `88${digits}`;
+  }
+  if (/^881[3-9]\d{8}$/.test(digits)) {
+    return `880${digits.slice(2)}`;
+  }
+  return digits;
+}
+
 export function parseNumbersFromFile(buffer: Buffer, originalName: string): string[] {
   const ext = originalName.split('.').pop()?.toLowerCase() ?? '';
   if (ext === 'txt' || ext === 'csv') {

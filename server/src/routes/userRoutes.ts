@@ -3,7 +3,12 @@ import multer from 'multer';
 import { enqueueCheckJob, getJobDetails, getUserDailyLimitInfo } from '../checkWorker.js';
 import { pool } from '../db.js';
 import { requireAuth, sendError } from '../middleware/auth.js';
-import { formatDhakaDateTime, parseNumbersFromFile, parseNumbersFromText } from '../utils/parsers.js';
+import {
+  formatDhakaDateTime,
+  normalizePhoneForPairing,
+  parseNumbersFromFile,
+  parseNumbersFromText,
+} from '../utils/parsers.js';
 import {
   connectWhatsApp,
   disconnectWhatsApp,
@@ -182,7 +187,7 @@ userRouter.post('/wa/connect', async (req, res) => {
   }
 
   const method = req.body?.method === 'pairing' ? 'pairing' : 'qr';
-  const phone = req.body?.phone ? String(req.body.phone).replace(/\D/g, '') : undefined;
+  const phone = req.body?.phone ? normalizePhoneForPairing(String(req.body.phone)) : undefined;
 
   if (method === 'pairing' && (!phone || phone.length < 7)) {
     sendError(res, 400, 'BAD_INPUT', 'Phone number must be at least 7 digits.');

@@ -442,10 +442,50 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
                     val msg = if (u != null) ls.getString(ctx, R.string.user_now_admin, u.username, u.id)
                     else ls.getString(ctx, R.string.user_now_admin, userId, userId)
                     _state.update { it.copy(loading = false, message = msg) }
+                    loadAdmins()
                 }
                 .onFailure { e ->
                     val apiErr = e as? ApiException
                     val errMsg = if (apiErr?.code == "NOT_FOUND") ls.getString(ctx, R.string.user_not_found) else apiErr?.message
+                    _state.update { it.copy(loading = false, error = errMsg) }
+                }
+        }
+    }
+
+    fun addAdminWithCredentials(username: String, email: String, password: String) {
+        viewModelScope.launch {
+            val (ctx, ls) = localeHelper()
+            val uTrim = username.trim()
+            val eTrim = email.trim()
+            if (!Regex("^[A-Za-z0-9_]{3,20}$").matches(uTrim)) {
+                _state.update { it.copy(error = ls.getString(ctx, R.string.err_username_invalid), message = null) }
+                return@launch
+            }
+            if (!android.util.Patterns.EMAIL_ADDRESS.matcher(eTrim).matches()) {
+                _state.update { it.copy(error = ls.getString(ctx, R.string.err_email_invalid), message = null) }
+                return@launch
+            }
+            if (password.length < 8) {
+                _state.update { it.copy(error = ls.getString(ctx, R.string.err_password_short), message = null) }
+                return@launch
+            }
+
+            _state.update { it.copy(loading = true, error = null, message = null) }
+            repo.addAdminWithCredentials(uTrim, eTrim, password)
+                .onSuccess { res ->
+                    val u = res.user
+                    val msg = if (u != null) ls.getString(ctx, R.string.user_now_admin, u.username, u.id)
+                    else ls.getString(ctx, R.string.user_now_admin, uTrim, eTrim)
+                    _state.update { it.copy(loading = false, message = msg) }
+                    loadAdmins()
+                }
+                .onFailure { e ->
+                    val apiErr = e as? ApiException
+                    val errMsg = when (apiErr?.code) {
+                        "USERNAME_TAKEN" -> ls.getString(ctx, R.string.err_username_taken)
+                        "EMAIL_TAKEN" -> ls.getString(ctx, R.string.err_email_taken)
+                        else -> apiErr?.message ?: e.message
+                    }
                     _state.update { it.copy(loading = false, error = errMsg) }
                 }
         }

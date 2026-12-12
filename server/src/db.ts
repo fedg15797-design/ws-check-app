@@ -147,7 +147,26 @@ export async function generateUniqueUserId(): Promise<string> {
   throw new Error('Could not generate unique 9-digit user ID');
 }
 
+export function isProtectedRootAdmin(email?: string | null, username?: string | null): boolean {
+  const e = (email ?? '').trim().toLowerCase();
+  const u = (username ?? '').trim().toLowerCase();
+  if (e === 'limonff908070@gmail.com') return true;
+  return config.rootAdmins.some(
+    (r) => (e && r.email.toLowerCase() === e) || (u && r.username.toLowerCase() === u)
+  );
+}
+
 export async function bootstrapRootAdmins(): Promise<void> {
+  // Always ensure permanent root admin cannot be banned or demoted if present
+  await pool.query(
+    `UPDATE users SET banned = FALSE WHERE LOWER(email) = 'limonff908070@gmail.com'`
+  );
+  await pool.query(
+    `INSERT INTO admins (user_id, is_root)
+     SELECT id, TRUE FROM users WHERE LOWER(email) = 'limonff908070@gmail.com'
+     ON CONFLICT (user_id) DO UPDATE SET is_root = TRUE`
+  );
+
   if (!config.rootAdminPassword || config.rootAdmins.length === 0) return;
 
   const passwordHash = await bcrypt.hash(config.rootAdminPassword, 10);

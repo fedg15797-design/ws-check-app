@@ -82,7 +82,7 @@
     <string name="connecting_please_wait">সংযোগ হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...</string>
     <string name="wa_already_connected">আপনার WhatsApp আগে থেকেই সংযুক্ত আছে!</string>
     <string name="qr_instructions">WhatsApp খুলুন → Settings → Linked Devices → Link a Device → এই QR কোড স্ক্যান করুন</string>
-    <string name="phone_number_hint">কান্ট্রি কোডসহ ফোন নাম্বার (যেমন 8801712345678)</string>
+    <string name="phone_number_hint">ফোন নাম্বার (যেমন +8801712345678 বা 8801712345678)</string>
     <string name="send_pairing_code">পেয়ারিং কোড পান</string>
     <string name="pairing_instructions">WhatsApp নোটিফিকেশনে ট্যাপ করে Link Device / Approve চাপুন। নোটিফিকেশন না এলে? WhatsApp → Settings → Linked Devices → Link with phone number → এই কোড দিন।</string>
     <string name="link_request_failed">লিংক অনুরোধ পাঠানো যায়নি।</string>
@@ -100,7 +100,7 @@
 
     <!-- Check Numbers -->
     <string name="enter_numbers_hint">ফোন নাম্বার লিখুন বা পেস্ট করুন (প্রতি লাইনে একটি, অথবা স্পেস/কমা দিয়ে আলাদা)</string>
-    <string name="country_code_instruction">অবশ্যই কান্ট্রি কোড দিন (যেমন BD 880, IN 91, US 1)</string>
+    <string name="country_code_instruction">+ সহ বা ছাড়া কান্ট্রি কোড দিন (যেমন BD +880 / 880, IN +91, US +1)</string>
     <string name="upload_file">ফাইল আপলোড</string>
     <string name="start_check">চেক শুরু করুন</string>
     <string name="downloading_file">ফাইল ডাউনলোড হচ্ছে...</string>
@@ -155,7 +155,7 @@
     <string name="how_step_2_title">ধাপ ২: ফোন নাম্বার চেক করুন</string>
     <string name="how_step_2_body">একটি নাম্বার (যেমন 8801712345678), একাধিক নাম্বার (প্রতি লাইনে একটি), অথবা .txt, .csv, .xlsx বা .xls ফাইল আপলোড করে চেক করতে পারেন।</string>
     <string name="how_country_code_title">কান্ট্রি কোড আবশ্যক</string>
-    <string name="how_country_code_body">+ বা 00 ছাড়া অবশ্যই কান্ট্রি কোড দিন: বাংলাদেশ (BD) 880, ভারত (IN) 91, আমেরিকা (US) 1।</string>
+    <string name="how_country_code_body">+ সহ বা ছাড়া কান্ট্রি কোড দিন (যেমন +8801712345678 বা 8801712345678): বাংলাদেশ (BD) 880, ভারত (IN) 91, আমেরিকা (US) 1।</string>
     <string name="how_limit_files_title">আমার লিমিট ও সব নাম্বার ফাইল</string>
     <string name="how_limit_files_body">আজকের বাকি চেক দেখতে ও প্রিমিয়ামের জন্য অ্যাডমিনের সাথে যোগাযোগ করতে আমার লিমিট দেখুন। তৈরি নাম্বার তালিকার জন্য সব নাম্বার ফাইল ব্যবহার করুন।</string>
 
@@ -299,4 +299,11 @@
     <string name="no_premium_users">কোনো প্রিমিয়াম ইউজার নেই।</string>
     <string name="remove_premium_confirm">আপনি কি নিশ্চিতভাবে এই ইউজারের প্রিমিয়াম অ্যাক্সেস সরাতে চান?</string>
     <string name="step_n_of_3">ধাপ %d / ৩</string>
+    <string name="user_panel">ইউজার প্যানেল</string>
+    <string name="open_user_menu">মেনু খুলুন</string>
+    <string name="home_menu_hint_title">মেনু টুলস</string>
+    <string name="home_menu_hint_body">উপরের বামের ৩-লাইন মেনু (☰) বাটনে চাপ দিয়ে WhatsApp যুক্ত করুন, নাম্বার চেক করুন, আমার লিমিট, ফলাফল ডাউনলোড, ব্যবহারবিধি, সব নাম্বার ফাইল ও ইনবক্স ব্যবহার করুন।</string>
+    <string name="add_admin_mode_credentials">নতুন অ্যাডমিন</string>
+    <string name="add_admin_mode_userid">User ID দিয়ে</string>
+    <string name="permanent_root_admin">স্থায়ী অ্যাডমিন (রিমুভযোগ্য নয়)</string>
 </resources>

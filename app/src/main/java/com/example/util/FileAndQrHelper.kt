@@ -49,6 +49,20 @@ object PhoneNumberParser {
             "+$clean"
         }
     }
+
+    fun normalizeForPairing(input: String): String {
+        var digits = input.replace(nonDigitRegex, "")
+        if (digits.startsWith("00")) {
+            digits = digits.drop(2)
+        }
+        if (Regex("^01[3-9]\\d{8}$").matches(digits)) {
+            return "88$digits"
+        }
+        if (Regex("^881[3-9]\\d{8}$").matches(digits)) {
+            return "880${digits.drop(2)}"
+        }
+        return digits
+    }
 }
 
 object QrGenerator {

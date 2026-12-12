@@ -173,6 +173,14 @@ private fun MainAuthenticatedShell(
     LaunchedEffect(backStackEntry) {
         val routeName = backStackEntry?.destination?.route ?: return@LaunchedEffect
         currentRoute = when {
+            routeName.contains("ConnectWa") -> Route.ConnectWa
+            routeName.contains("CheckNumbers") -> Route.CheckNumbers
+            routeName.contains("MyLimit") -> Route.MyLimit
+            routeName.contains("DownloadResults") -> Route.DownloadResults
+            routeName.contains("HowToUse") -> Route.HowToUse
+            routeName.contains("AllNumberFile") -> Route.AllNumberFile
+            routeName.contains("Inbox") -> Route.Inbox
+            routeName.contains("Settings") -> Route.Settings
             routeName.contains("AdminDashboard") -> Route.AdminDashboard
             routeName.contains("AdminAllUsers") -> Route.AdminAllUsers
             routeName.contains("AdminStatistics") -> Route.AdminStatistics
@@ -217,22 +225,22 @@ private fun MainAuthenticatedShell(
 
     ModalNavigationDrawer(
         drawerState = drawerState,
-        gesturesEnabled = isAdmin,
+        gesturesEnabled = true,
         drawerContent = {
-            if (isAdmin) {
-                AdminDrawerSheet(
-                    currentRoute = currentRoute,
-                    onNavigate = { route ->
-                        if (route == Route.Home) {
-                            backToHome()
-                        } else {
-                            navigateTo(route)
-                        }
-                    },
-                    onCloseDrawer = closeDrawer,
-                    onLogout = { appViewModel.logout() }
-                )
-            }
+            AdminDrawerSheet(
+                isAdmin = isAdmin,
+                unreadInboxCount = state.unreadInboxCount,
+                currentRoute = currentRoute,
+                onNavigate = { route ->
+                    if (route == Route.Home) {
+                        backToHome()
+                    } else {
+                        navigateTo(route)
+                    }
+                },
+                onCloseDrawer = closeDrawer,
+                onLogout = { appViewModel.logout() }
+            )
         }
     ) {
         NavHost(navController = navController, startDestination = Route.Home) {
@@ -240,12 +248,6 @@ private fun MainAuthenticatedShell(
                 HomeScreen(
                     state = state,
                     onOpenDrawer = openDrawer,
-                    onNavigateConnectWa = { navigateTo(Route.ConnectWa) },
-                    onNavigateCheckNumbers = { navigateTo(Route.CheckNumbers) },
-                    onNavigateMyLimit = { navigateTo(Route.MyLimit) },
-                    onNavigateDownloadResults = { navigateTo(Route.DownloadResults) },
-                    onNavigateHowToUse = { navigateTo(Route.HowToUse) },
-                    onNavigateAllNumberFile = { navigateTo(Route.AllNumberFile) },
                     onNavigateInbox = { navigateTo(Route.Inbox) },
                     onNavigateSettings = { navigateTo(Route.Settings) },
                     onRefresh = { appViewModel.refreshMe() }
@@ -537,6 +539,7 @@ private fun MainAuthenticatedShell(
                     state = adminState,
                     onClear = { adminViewModel.clearFeedback() },
                     onAddAdmin = { id -> adminViewModel.addAdmin(id) },
+                    onAddAdminWithCredentials = { u, e, p -> adminViewModel.addAdminWithCredentials(u, e, p) },
                     onCancel = backToHome,
                     onOpenDrawer = openDrawer,
                     onBackToHome = { navigateTo(Route.Settings) }

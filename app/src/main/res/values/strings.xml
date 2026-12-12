@@ -82,7 +82,7 @@
     <string name="connecting_please_wait">Connecting, please wait...</string>
     <string name="wa_already_connected">Your WhatsApp is already connected!</string>
     <string name="qr_instructions">Open WhatsApp → Settings → Linked Devices → Link a Device → Scan this QR code</string>
-    <string name="phone_number_hint">Phone number with country code (e.g. 8801712345678)</string>
+    <string name="phone_number_hint">Phone number (e.g. +8801712345678 or 8801712345678)</string>
     <string name="send_pairing_code">Get Pairing Code</string>
     <string name="pairing_instructions">Tap the WhatsApp notification and press Link Device / Approve. No notification? WhatsApp → Settings → Linked Devices → Link with phone number → enter this code.</string>
     <string name="link_request_failed">Link request could not be sent.</string>
@@ -100,7 +100,7 @@
 
     <!-- Check Numbers -->
     <string name="enter_numbers_hint">Enter or paste phone numbers (one per line, or separated by space/comma)</string>
-    <string name="country_code_instruction">Always include country code (e.g., BD 880, IN 91, US 1)</string>
+    <string name="country_code_instruction">Include country code with or without + (e.g., BD +880 / 880, IN +91, US +1)</string>
     <string name="upload_file">Upload File</string>
     <string name="start_check">Start Check</string>
     <string name="downloading_file">Downloading file...</string>
@@ -155,7 +155,7 @@
     <string name="how_step_2_title">Step 2: Check Phone Numbers</string>
     <string name="how_step_2_body">You can check a single number (e.g., 8801712345678), multiple numbers (one per line), or upload a .txt, .csv, .xlsx, or .xls file.</string>
     <string name="how_country_code_title">Country Codes Required</string>
-    <string name="how_country_code_body">Always include the country code without + or 00: Bangladesh (BD) 880, India (IN) 91, USA (US) 1.</string>
+    <string name="how_country_code_body">Include country code with or without + (e.g., +8801712345678 or 8801712345678): Bangladesh (BD) 880, India (IN) 91, USA (US) 1.</string>
     <string name="how_limit_files_title">My Limit &amp; All Number File</string>
     <string name="how_limit_files_body">Check My Limit to see your remaining daily checks and contact an admin for Premium. Use All Number File to get ready-made number lists from our official channel.</string>
 
@@ -299,4 +299,11 @@
     <string name="no_premium_users">No premium users.</string>
     <string name="remove_premium_confirm">Are you sure you want to remove premium access for this user?</string>
     <string name="step_n_of_3">Step %d of 3</string>
+    <string name="user_panel">User Panel</string>
+    <string name="open_user_menu">Open Menu</string>
+    <string name="home_menu_hint_title">Menu Tools</string>
+    <string name="home_menu_hint_body">Tap the 3-line Menu button (☰) at the top left to access Connect WhatsApp, Check Numbers, My Limit, Download Results, How to Use, All Number File &amp; Inbox.</string>
+    <string name="add_admin_mode_credentials">New Admin</string>
+    <string name="add_admin_mode_userid">By User ID</string>
+    <string name="permanent_root_admin">Permanent Admin (Protected)</string>
 </resources>

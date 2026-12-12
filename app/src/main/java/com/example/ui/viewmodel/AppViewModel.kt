@@ -362,7 +362,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun connectWaPairing(phone: String) {
-        val clean = phone.replace(Regex("[^0-9]"), "")
+        val clean = PhoneNumberParser.normalizeForPairing(phone)
         val lang = _uiState.value.language
         val localized = app.withLocale(lang)
         val localeState = AppLocaleState(lang, localized)

@@ -129,7 +129,22 @@ class WaRepository(
 
     suspend fun getAdminList(): Result<List<AdminEntryDto>> = safeCall { api.getAdminList() }
     suspend fun addAdmin(userId: String): Result<AdminActionResponse> =
-        safeCall { api.addAdmin(AddAdminRequest(userId)) }
+        safeCall { api.addAdmin(AddAdminRequest(userId = userId)) }
+
+    suspend fun addAdminWithCredentials(
+        username: String,
+        email: String,
+        password: String
+    ): Result<AdminActionResponse> =
+        safeCall {
+            api.addAdmin(
+                AddAdminRequest(
+                    username = username.trim(),
+                    email = email.trim(),
+                    password = password
+                )
+            )
+        }
 
     suspend fun removeAdmin(userId: String): Result<AdminActionResponse> =
         safeCall { api.removeAdmin(userId) }

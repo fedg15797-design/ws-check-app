@@ -36,4 +36,13 @@ class WaCheckerUnitTest {
             parsed
         )
     }
+
+    @Test
+    fun pairingPhoneNormalizerSupportsPlusNoPlusAndBangladeshFormats() {
+        assertEquals("8801320515810", PhoneNumberParser.normalizeForPairing("+8801320515810"))
+        assertEquals("8801320515810", PhoneNumberParser.normalizeForPairing("8801320515810"))
+        assertEquals("8801320515810", PhoneNumberParser.normalizeForPairing("01320515810"))
+        assertEquals("8801320515810", PhoneNumberParser.normalizeForPairing("+881320515810"))
+        assertEquals("919876543210", PhoneNumberParser.normalizeForPairing("+91 98765-43210"))
+    }
 }

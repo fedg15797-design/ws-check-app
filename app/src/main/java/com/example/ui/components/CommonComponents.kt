@@ -75,14 +75,14 @@ fun WaTopBar(
             )
         },
         navigationIcon = {
-            if (isAdmin && onMenuClick != null) {
+            if (onMenuClick != null) {
                 IconButton(
                     onClick = onMenuClick,
-                    modifier = Modifier.testTag("admin_drawer_button")
+                    modifier = Modifier.testTag(if (isAdmin) "admin_drawer_button" else "user_drawer_button")
                 ) {
                     Icon(
                         imageVector = Icons.Default.Menu,
-                        contentDescription = uiStr(R.string.open_admin_menu)
+                        contentDescription = uiStr(if (isAdmin) R.string.open_admin_menu else R.string.open_user_menu)
                     )
                 }
             } else if (showBack && onBackClick != null) {

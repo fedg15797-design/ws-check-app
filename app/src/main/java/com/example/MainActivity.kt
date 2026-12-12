@@ -27,6 +27,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.example.ui.components.BlockedGateScreen
 import com.example.ui.navigation.Route
 import com.example.ui.screens.admin.*
@@ -180,6 +181,9 @@ private fun MainAuthenticatedShell(
             routeName.contains("HowToUse") -> Route.HowToUse
             routeName.contains("AllNumberFile") -> Route.AllNumberFile
             routeName.contains("Inbox") -> Route.Inbox
+            routeName.contains("AdminSupportChat") -> Route.AdminSupport
+            routeName.contains("AdminSupport") -> Route.AdminSupport
+            routeName.contains("Support") -> Route.Support
             routeName.contains("Settings") -> Route.Settings
             routeName.contains("AdminDashboard") -> Route.AdminDashboard
             routeName.contains("AdminAllUsers") -> Route.AdminAllUsers
@@ -209,6 +213,7 @@ private fun MainAuthenticatedShell(
             routeName.contains("AdminAddPremium") -> Route.AdminAddPremium
             routeName.contains("AdminRemovePremium") -> Route.AdminRemovePremium
             routeName.contains("AdminPremiumList") -> Route.AdminPremiumList
+            routeName.contains("AdminDatabase") -> Route.AdminDatabase
             routeName.contains("AdminGuide") -> Route.AdminGuide
             else -> Route.Home
         }
@@ -297,6 +302,14 @@ private fun MainAuthenticatedShell(
                     onBack = { navController.popBackStack() },
                     onRefresh = { appViewModel.refreshInbox() },
                     onMarkRead = { id -> appViewModel.markInboxRead(id) }
+                )
+            }
+            composable<Route.Support> {
+                SupportChatScreen(
+                    state = state,
+                    onBack = { navController.popBackStack() },
+                    onLoad = { appViewModel.loadSupportMessages() },
+                    onSend = { text -> appViewModel.sendSupportMessage(text) }
                 )
             }
             composable<Route.Settings> {
@@ -589,6 +602,36 @@ private fun MainAuthenticatedShell(
                 AdminPremiumListScreen(
                     state = adminState,
                     onLoad = { adminViewModel.loadPremiumUsers() },
+                    onOpenDrawer = openDrawer,
+                    onBackToHome = { navigateTo(Route.Settings) }
+                )
+            }
+            composable<Route.AdminSupport> {
+                AdminSupportListScreen(
+                    state = adminState,
+                    onLoadThreads = { adminViewModel.clearFeedback(); adminViewModel.loadSupportThreads() },
+                    onOpenUserChat = { uid -> navigateTo(Route.AdminSupportChat(uid)) },
+                    onOpenDrawer = openDrawer,
+                    onBackToHome = { navigateTo(Route.Settings) }
+                )
+            }
+            composable<Route.AdminSupportChat> { entry ->
+                val route = entry.toRoute<Route.AdminSupportChat>()
+                AdminSupportChatScreen(
+                    userId = route.userId,
+                    state = adminState,
+                    onLoadChat = { uid -> adminViewModel.openSupportChat(uid) },
+                    onSendReply = { uid, txt -> adminViewModel.sendAdminSupportReply(uid, txt) },
+                    onBack = { navController.popBackStack() }
+                )
+            }
+            composable<Route.AdminDatabase> {
+                AdminDatabaseScreen(
+                    state = adminState,
+                    onClear = { adminViewModel.clearFeedback() },
+                    onConnectDatabase = { adminViewModel.connectDatabase() },
+                    onBackupDatabase = { adminViewModel.backupDatabase() },
+                    onRestoreDatabase = { uri -> adminViewModel.restoreDatabase(uri) },
                     onOpenDrawer = openDrawer,
                     onBackToHome = { navigateTo(Route.Settings) }
                 )

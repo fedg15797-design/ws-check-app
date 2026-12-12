@@ -82,9 +82,9 @@
     <string name="connecting_please_wait">সংযোগ হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...</string>
     <string name="wa_already_connected">আপনার WhatsApp আগে থেকেই সংযুক্ত আছে!</string>
     <string name="qr_instructions">WhatsApp খুলুন → Settings → Linked Devices → Link a Device → এই QR কোড স্ক্যান করুন</string>
-    <string name="phone_number_hint">ফোন নাম্বার (যেমন +8801712345678 বা 8801712345678)</string>
+    <string name="phone_number_hint">যেকোনো দেশের কান্ট্রি কোডসহ নাম্বার (যেমন +8801712345678, +14155552671)</string>
     <string name="send_pairing_code">পেয়ারিং কোড পান</string>
-    <string name="pairing_instructions">WhatsApp নোটিফিকেশনে ট্যাপ করে Link Device / Approve চাপুন। নোটিফিকেশন না এলে? WhatsApp → Settings → Linked Devices → Link with phone number → এই কোড দিন।</string>
+    <string name="pairing_instructions">যেকোনো দেশের নাম্বার দিয়ে লিংক করা যাবে! + সহ বা ছাড়া কান্ট্রি কোড দিন। WhatsApp নোটিফিকেশনে ট্যাপ করে Link Device / Approve চাপুন অথবা WhatsApp → Settings → Linked Devices → Link with phone number-এ কোড দিন।</string>
     <string name="link_request_failed">লিংক অনুরোধ পাঠানো যায়নি।</string>
     <string name="link_request_reasons">সম্ভাব্য কারণ: নাম্বারে WhatsApp নেই, নাম্বারের ফরম্যাট ভুল, অথবা সার্ভারের সাময়িক সমস্যা।</string>
     <string name="wa_connected_ready">WhatsApp সংযুক্ত — নাম্বার চেক করার জন্য প্রস্তুত</string>
@@ -302,8 +302,48 @@
     <string name="user_panel">ইউজার প্যানেল</string>
     <string name="open_user_menu">মেনু খুলুন</string>
     <string name="home_menu_hint_title">মেনু টুলস</string>
-    <string name="home_menu_hint_body">উপরের বামের ৩-লাইন মেনু (☰) বাটনে চাপ দিয়ে WhatsApp যুক্ত করুন, নাম্বার চেক করুন, আমার লিমিট, ফলাফল ডাউনলোড, ব্যবহারবিধি, সব নাম্বার ফাইল ও ইনবক্স ব্যবহার করুন।</string>
+    <string name="home_menu_hint_body">উপরের বামের ৩-লাইন মেনু (☰) বাটনে চাপ দিয়ে WhatsApp যুক্ত করুন, নাম্বার চেক করুন, আমার লিমিট, ফলাফল ডাউনলোড, ব্যবহারবিধি, সব নাম্বার ফাইল, ইনবক্স ও সাপোর্ট ব্যবহার করুন।</string>
     <string name="add_admin_mode_credentials">নতুন অ্যাডমিন</string>
     <string name="add_admin_mode_userid">User ID দিয়ে</string>
     <string name="permanent_root_admin">স্থায়ী অ্যাডমিন (রিমুভযোগ্য নয়)</string>
+
+    <!-- Check Output Box -->
+    <string name="output_box_title">আউটপুট বক্স</string>
+    <string name="output_tab_all">সব</string>
+    <string name="output_tab_error">ত্রুটি</string>
+    <string name="output_waiting">চেক করা নাম্বারের ফলাফলের জন্য অপেক্ষা করা হচ্ছে...</string>
+
+    <!-- Support Chat (Text-only) -->
+    <string name="btn_support">💬 সাপোর্ট</string>
+    <string name="support_chat_title">সাপোর্ট চ্যাট</string>
+    <string name="support_text_only_note">শুধুমাত্র টেক্সট মেসেজ পাঠানো যাবে। নিচে অ্যাডমিনকে মেসেজ লিখুন।</string>
+    <string name="support_empty_hint">এখনো কোনো মেসেজ নেই। অ্যাডমিনের সাথে কথা বলতে নিচে মেসেজ লিখুন।</string>
+    <string name="support_input_hint">মেসেজ লিখুন...</string>
+    <string name="support_you_label">আপনি</string>
+    <string name="support_admin_label">অ্যাডমিন</string>
+    <string name="nav_support_chat">💬 সাপোর্ট চ্যাট</string>
+    <string name="support_threads_empty">এখনো কোনো সাপোর্ট মেসেজ নেই।</string>
+    <string name="support_open_user_id_hint">মেসেজ করতে ইউজার আইডি লিখুন (৯ অংক)</string>
+    <string name="support_open_chat_btn">চ্যাট খুলুন</string>
+    <string name="support_unread_count">%d নতুন</string>
+    <string name="support_chat_with_user">চ্যাট: %1$s (%2$s)</string>
+
+    <!-- Admin Database Connect, Backup & Restore -->
+    <string name="nav_database">🗄️ ডাটাবেজ</string>
+    <string name="db_status_connected">সংযুক্ত</string>
+    <string name="db_status_disconnected">সংযুক্ত নয়</string>
+    <string name="db_connect_btn">ডাটাবেজ কানেক্ট করুন</string>
+    <string name="db_reconnect_btn">পুনরায় কানেক্ট / রিফ্রেশ</string>
+    <string name="db_backup_btn">⬇️ ব্যাকআপ</string>
+    <string name="db_restore_btn">⬆️ রিস্টোর</string>
+    <string name="db_share_backup">ব্যাকআপ শেয়ার (.json)</string>
+    <string name="db_restore_confirm_title">ডাটাবেজ রিস্টোর</string>
+    <string name="db_restore_confirm_msg">এই ব্যাকআপ ফাইল থেকে রিস্টোর করলে বর্তমান ইউজার, চেক, সেটিংস ও মেসেজ প্রতিস্থাপিত হবে। চালিয়ে যাবেন?</string>
+    <string name="db_connected_success">%1$s-এর সাথে সংযুক্ত হয়েছে (%2$d ms)</string>
+    <string name="db_connect_failed">ডাটাবেজে সংযোগ করা যায়নি।</string>
+    <string name="db_backup_success">ডাউনলোড ফোল্ডারে ব্যাকআপ সেভ হয়েছে: %s</string>
+    <string name="db_backup_failed">ডাটাবেজ ব্যাকআপ ব্যর্থ হয়েছে।</string>
+    <string name="db_restore_success">রিস্টোর সম্পন্ন! ইউজার: %1$d, জব: %2$d</string>
+    <string name="db_restore_failed">ডাটাবেজ রিস্টোর ব্যর্থ হয়েছে।</string>
+    <string name="db_records_summary">ইউজার: %1$d • অ্যাডমিন: %2$d • চেক জব: %3$d • সাপোর্ট: %4$d</string>
 </resources>

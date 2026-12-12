@@ -198,6 +198,11 @@ export async function processUserQueue(userId: string): Promise<void> {
         [jobId]
       );
 
+      const initialSnapshot = await getJobDetails(jobId);
+      if (initialSnapshot) {
+        emitToUser(userId, 'check_progress', initialSnapshot);
+      }
+
       const pendingNums = await pool.query(
         "SELECT id, phone_number FROM job_numbers WHERE job_id = $1 AND result = 'pending' ORDER BY position ASC",
         [jobId]

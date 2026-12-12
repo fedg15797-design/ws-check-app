@@ -3,9 +3,12 @@ package com.example.ui.screens.user
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -15,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.ui.components.*
@@ -37,7 +41,8 @@ fun CheckNumbersScreen(
 ) {
     val context = LocalContext.current
     var numbersText by remember { mutableStateOf("") }
-    var selectedResultTab by remember { mutableIntStateOf(0) } // 0 = Has WA, 1 = No WA
+    // 0 = All, 1 = Has WA, 2 = No WA, 3 = Error
+    var selectedOutputTab by remember { mutableIntStateOf(0) }
 
     val fileLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
@@ -164,7 +169,7 @@ fun CheckNumbersScreen(
                 }
             }
 
-            // Live Progress / Final Results Card
+            // Live Progress Card
             if (job != null) {
                 item {
                     val isDone = job.status == "done" || job.status == "failed"
@@ -225,102 +230,166 @@ fun CheckNumbersScreen(
                     }
                 }
 
-                // Result Tabs & Actions
-                val currentList = if (selectedResultTab == 0) job.hasWa else job.noWa
+                // Live Output Box Card directly below Input & Progress
                 item {
-                    Column(
+                    val allCheckedCount = job.hasWa.size + job.noWa.size + job.errors.size
+                    val outputLines = remember(job, selectedOutputTab) {
+                        when (selectedOutputTab) {
+                            0 -> buildList {
+                                job.hasWa.forEach { add("✅ +${it.removePrefix("+")}") }
+                                job.noWa.forEach { add("❌ +${it.removePrefix("+")}") }
+                                job.errors.forEach { add("⚠️ +${it.removePrefix("+")}") }
+                            }
+                            1 -> job.hasWa.map { "+${it.removePrefix("+")}" }
+                            2 -> job.noWa.map { "+${it.removePrefix("+")}" }
+                            else -> job.errors.map { "+${it.removePrefix("+")}" }
+                        }
+                    }
+                    val exportContent = remember(job, selectedOutputTab, outputLines) {
+                        when (selectedOutputTab) {
+                            0 -> outputLines.joinToString("\n")
+                            1 -> PhoneNumberParser.formatForExport(job.hasWa)
+                            2 -> PhoneNumberParser.formatForExport(job.noWa)
+                            else -> PhoneNumberParser.formatForExport(job.errors)
+                        }
+                    }
+                    val filePrefix = when (selectedOutputTab) {
+                        0 -> "all_checked"
+                        1 -> "has_whatsapp"
+                        2 -> "no_whatsapp"
+                        else -> "error_numbers"
+                    }
+
+                    Card(
                         modifier = Modifier.widthIn(max = 600.dp).fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                        shape = MaterialTheme.shapes.large
                     ) {
-                        TabRow(selectedTabIndex = selectedResultTab) {
-                            Tab(
-                                selected = selectedResultTab == 0,
-                                onClick = { selectedResultTab = 0 },
-                                modifier = Modifier.testTag("tab_has_wa"),
-                                text = { StyledText("${uiStr(R.string.has_whatsapp)} (${job.hasWa.size})") }
-                            )
-                            Tab(
-                                selected = selectedResultTab == 1,
-                                onClick = { selectedResultTab = 1 },
-                                modifier = Modifier.testTag("tab_no_wa"),
-                                text = { StyledText("${uiStr(R.string.no_whatsapp)} (${job.noWa.size})") }
-                            )
-                        }
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            OutlinedButton(
-                                onClick = {
-                                    val formatted = PhoneNumberParser.formatForExport(currentList)
-                                    FileHelper.copyToClipboard(context, "Numbers", formatted)
-                                    Toast.makeText(context, copiedMsg, Toast.LENGTH_SHORT).show()
-                                },
-                                enabled = currentList.isNotEmpty(),
-                                modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("result_copy_all_btn")
-                            ) {
-                                StyledText(text = uiStr(R.string.copy_all), maxLines = 1)
-                            }
-                            OutlinedButton(
-                                onClick = {
-                                    val prefix = if (selectedResultTab == 0) "has_whatsapp" else "no_whatsapp"
-                                    val name = "${prefix}_${FileHelper.timestampTag()}.txt"
-                                    val bytes = PhoneNumberParser.formatForExport(currentList).toByteArray()
-                                    FileHelper.shareBytesAsFile(context, name, "text/plain", bytes, shareTitle)
-                                },
-                                enabled = currentList.isNotEmpty(),
-                                modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("result_share_btn")
-                            ) {
-                                StyledText(text = uiStr(R.string.share), maxLines = 1)
-                            }
-                            Button(
-                                onClick = {
-                                    val prefix = if (selectedResultTab == 0) "has_whatsapp" else "no_whatsapp"
-                                    val name = "${prefix}_${FileHelper.timestampTag()}.txt"
-                                    val bytes = PhoneNumberParser.formatForExport(currentList).toByteArray()
-                                    FileHelper.saveToDownloads(context, name, "text/plain", bytes)
-                                        .onSuccess {
-                                            Toast.makeText(context, name, Toast.LENGTH_LONG).show()
-                                        }
-                                },
-                                enabled = currentList.isNotEmpty(),
-                                modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("result_download_txt_btn")
-                            ) {
-                                StyledText(text = uiStr(R.string.download_txt), maxLines = 1)
-                            }
-                        }
-                    }
-                }
-
-                if (currentList.isEmpty()) {
-                    item {
-                        EmptyStateCard(
-                            icon = Icons.Default.FormatListBulleted,
-                            message = uiStr(R.string.no_items_in_list),
-                            modifier = Modifier.widthIn(max = 600.dp)
-                        )
-                    }
-                } else {
-                    items(currentList) { number ->
-                        Card(
-                            modifier = Modifier.widthIn(max = 600.dp).fillMaxWidth(),
-                            shape = MaterialTheme.shapes.small
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             Row(
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                                modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
+                                StyledText(
+                                    text = uiStr(R.string.output_box_title),
+                                    style = MaterialTheme.typography.titleMedium
+                                )
                                 Text(
-                                    text = "+${number.removePrefix("+")}",
-                                    style = MaterialTheme.typography.bodyLarge
+                                    text = "${outputLines.size}",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary
                                 )
-                                Icon(
-                                    imageVector = if (selectedResultTab == 0) Icons.Default.CheckCircle else Icons.Default.Cancel,
-                                    contentDescription = null,
-                                    tint = if (selectedResultTab == 0) StatusSuccess else StatusDanger
+                            }
+
+                            ScrollableTabRow(
+                                selectedTabIndex = selectedOutputTab,
+                                edgePadding = 0.dp
+                            ) {
+                                Tab(
+                                    selected = selectedOutputTab == 0,
+                                    onClick = { selectedOutputTab = 0 },
+                                    modifier = Modifier.testTag("tab_all_output"),
+                                    text = { StyledText("${uiStr(R.string.output_tab_all)} ($allCheckedCount)", maxLines = 1) }
                                 )
+                                Tab(
+                                    selected = selectedOutputTab == 1,
+                                    onClick = { selectedOutputTab = 1 },
+                                    modifier = Modifier.testTag("tab_has_wa"),
+                                    text = { StyledText("${uiStr(R.string.has_whatsapp)} (${job.hasWa.size})", maxLines = 1) }
+                                )
+                                Tab(
+                                    selected = selectedOutputTab == 2,
+                                    onClick = { selectedOutputTab = 2 },
+                                    modifier = Modifier.testTag("tab_no_wa"),
+                                    text = { StyledText("${uiStr(R.string.no_whatsapp)} (${job.noWa.size})", maxLines = 1) }
+                                )
+                                Tab(
+                                    selected = selectedOutputTab == 3,
+                                    onClick = { selectedOutputTab = 3 },
+                                    modifier = Modifier.testTag("tab_err_wa"),
+                                    text = { StyledText("${uiStr(R.string.output_tab_error)} (${job.errors.size})", maxLines = 1) }
+                                )
+                            }
+
+                            // Dedicated Output Box
+                            Surface(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 160.dp, max = 300.dp)
+                                    .testTag("check_output_box"),
+                                shape = MaterialTheme.shapes.medium,
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                            ) {
+                                if (outputLines.isEmpty()) {
+                                    Box(
+                                        modifier = Modifier.fillMaxWidth().padding(20.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        StyledText(
+                                            text = if (job.status == "done" || job.status == "failed") {
+                                                uiStr(R.string.no_items_in_list)
+                                            } else {
+                                                uiStr(R.string.output_waiting)
+                                            },
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                } else {
+                                    SelectionContainer {
+                                        Text(
+                                            text = outputLines.joinToString("\n"),
+                                            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .verticalScroll(rememberScrollState())
+                                                .padding(14.dp)
+                                        )
+                                    }
+                                }
+                            }
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                OutlinedButton(
+                                    onClick = {
+                                        FileHelper.copyToClipboard(context, "Numbers", exportContent)
+                                        Toast.makeText(context, copiedMsg, Toast.LENGTH_SHORT).show()
+                                    },
+                                    enabled = outputLines.isNotEmpty(),
+                                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("result_copy_all_btn")
+                                ) {
+                                    StyledText(text = uiStr(R.string.copy_all), maxLines = 1)
+                                }
+                                OutlinedButton(
+                                    onClick = {
+                                        val name = "${filePrefix}_${FileHelper.timestampTag()}.txt"
+                                        FileHelper.shareBytesAsFile(context, name, "text/plain", exportContent.toByteArray(), shareTitle)
+                                    },
+                                    enabled = outputLines.isNotEmpty(),
+                                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("result_share_btn")
+                                ) {
+                                    StyledText(text = uiStr(R.string.share), maxLines = 1)
+                                }
+                                Button(
+                                    onClick = {
+                                        val name = "${filePrefix}_${FileHelper.timestampTag()}.txt"
+                                        FileHelper.saveToDownloads(context, name, "text/plain", exportContent.toByteArray())
+                                            .onSuccess {
+                                                Toast.makeText(context, name, Toast.LENGTH_LONG).show()
+                                            }
+                                    },
+                                    enabled = outputLines.isNotEmpty(),
+                                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("result_download_txt_btn")
+                                ) {
+                                    StyledText(text = uiStr(R.string.download_txt), maxLines = 1)
+                                }
                             }
                         }
                     }

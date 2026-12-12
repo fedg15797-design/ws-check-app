@@ -82,9 +82,9 @@
     <string name="connecting_please_wait">Connecting, please wait...</string>
     <string name="wa_already_connected">Your WhatsApp is already connected!</string>
     <string name="qr_instructions">Open WhatsApp → Settings → Linked Devices → Link a Device → Scan this QR code</string>
-    <string name="phone_number_hint">Phone number (e.g. +8801712345678 or 8801712345678)</string>
+    <string name="phone_number_hint">Phone number with country code (any country, e.g. +8801712345678, +14155552671)</string>
     <string name="send_pairing_code">Get Pairing Code</string>
-    <string name="pairing_instructions">Tap the WhatsApp notification and press Link Device / Approve. No notification? WhatsApp → Settings → Linked Devices → Link with phone number → enter this code.</string>
+    <string name="pairing_instructions">Works for any country! Include your country code with or without +. Tap the WhatsApp notification and press Link Device / Approve, or go to WhatsApp → Settings → Linked Devices → Link with phone number.</string>
     <string name="link_request_failed">Link request could not be sent.</string>
     <string name="link_request_reasons">Possible reasons: The number is not on WhatsApp, the number format is wrong, or there is a temporary server issue.</string>
     <string name="wa_connected_ready">WhatsApp Connected — Ready to check numbers</string>
@@ -302,8 +302,48 @@
     <string name="user_panel">User Panel</string>
     <string name="open_user_menu">Open Menu</string>
     <string name="home_menu_hint_title">Menu Tools</string>
-    <string name="home_menu_hint_body">Tap the 3-line Menu button (☰) at the top left to access Connect WhatsApp, Check Numbers, My Limit, Download Results, How to Use, All Number File &amp; Inbox.</string>
+    <string name="home_menu_hint_body">Tap the 3-line Menu button (☰) at the top left to access Connect WhatsApp, Check Numbers, My Limit, Download Results, How to Use, All Number File, Inbox &amp; Support.</string>
     <string name="add_admin_mode_credentials">New Admin</string>
     <string name="add_admin_mode_userid">By User ID</string>
     <string name="permanent_root_admin">Permanent Admin (Protected)</string>
+
+    <!-- Check Output Box -->
+    <string name="output_box_title">Live Output</string>
+    <string name="output_tab_all">All</string>
+    <string name="output_tab_error">Error</string>
+    <string name="output_waiting">Waiting for checked numbers...</string>
+
+    <!-- Support Chat (Text-only) -->
+    <string name="btn_support">💬 Support</string>
+    <string name="support_chat_title">Support Chat</string>
+    <string name="support_text_only_note">Text messages only. Send your message to admin below.</string>
+    <string name="support_empty_hint">No messages yet. Write a message below to contact Admin.</string>
+    <string name="support_input_hint">Write a message...</string>
+    <string name="support_you_label">You</string>
+    <string name="support_admin_label">Admin</string>
+    <string name="nav_support_chat">💬 Support Chat</string>
+    <string name="support_threads_empty">No support conversations yet.</string>
+    <string name="support_open_user_id_hint">Enter User ID to message (9 digits)</string>
+    <string name="support_open_chat_btn">Open Chat</string>
+    <string name="support_unread_count">%d new</string>
+    <string name="support_chat_with_user">Chat: %1$s (%2$s)</string>
+
+    <!-- Admin Database Connect, Backup & Restore -->
+    <string name="nav_database">🗄️ Database</string>
+    <string name="db_status_connected">Connected</string>
+    <string name="db_status_disconnected">Not Connected</string>
+    <string name="db_connect_btn">Connect Database</string>
+    <string name="db_reconnect_btn">Reconnect / Refresh Database</string>
+    <string name="db_backup_btn">⬇️ Backup</string>
+    <string name="db_restore_btn">⬆️ Restore</string>
+    <string name="db_share_backup">Share Backup (.json)</string>
+    <string name="db_restore_confirm_title">Restore Database</string>
+    <string name="db_restore_confirm_msg">Restoring from this backup file will replace current users, checks, settings, and messages. Continue?</string>
+    <string name="db_connected_success">Connected to %1$s (%2$d ms)</string>
+    <string name="db_connect_failed">Failed to connect to database.</string>
+    <string name="db_backup_success">Backup saved to Downloads: %s</string>
+    <string name="db_backup_failed">Database backup failed.</string>
+    <string name="db_restore_success">Restore complete! Users: %1$d, Jobs: %2$d</string>
+    <string name="db_restore_failed">Database restore failed.</string>
+    <string name="db_records_summary">Users: %1$d • Admins: %2$d • Jobs: %3$d • Support: %4$d</string>
 </resources>

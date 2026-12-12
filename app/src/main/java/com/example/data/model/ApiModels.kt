@@ -324,3 +324,69 @@ data class GrantPremiumResponse(
     val expiresAt: String? = null,
     val dailyLimit: Int = 0
 )
+
+// --- Support Chat (Text Only) ---
+@JsonClass(generateAdapter = true)
+data class SupportMessageDto(
+    val id: String,
+    val userId: String,
+    val senderRole: String,
+    val senderAdminId: String? = null,
+    val text: String,
+    val readByAdmin: Boolean = false,
+    val readByUser: Boolean = false,
+    val createdAt: String? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class SendSupportMessageRequest(
+    val text: String
+)
+
+@JsonClass(generateAdapter = true)
+data class SupportThreadDto(
+    val userId: String,
+    val username: String,
+    val email: String? = null,
+    val lastMessage: String = "",
+    val lastSenderRole: String = "user",
+    val lastMessageAt: String? = null,
+    val unreadCount: Int = 0
+)
+
+@JsonClass(generateAdapter = true)
+data class AdminSupportMessagesResponse(
+    val user: UserDto,
+    val messages: List<SupportMessageDto> = emptyList()
+)
+
+// --- Database Management ---
+@JsonClass(generateAdapter = true)
+data class DatabaseTablesCountDto(
+    val users: Int = 0,
+    val admins: Int = 0,
+    val premiumUsers: Int = 0,
+    val checkJobs: Int = 0,
+    val checkHistory: Int = 0,
+    val inboxMessages: Int = 0,
+    val supportMessages: Int = 0,
+    val scheduledBroadcasts: Int = 0
+)
+
+@JsonClass(generateAdapter = true)
+data class DatabaseStatusResponse(
+    val connected: Boolean = false,
+    val databaseName: String = "",
+    val serverVersion: String = "",
+    val latencyMs: Int = 0,
+    val checkedAt: String? = null,
+    val tables: DatabaseTablesCountDto = DatabaseTablesCountDto()
+)
+
+@JsonClass(generateAdapter = true)
+data class DatabaseRestoreResponse(
+    val ok: Boolean = true,
+    val restoredUsers: Int = 0,
+    val restoredJobs: Int = 0,
+    val restoredMessages: Int = 0
+)

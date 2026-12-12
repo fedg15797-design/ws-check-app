@@ -105,6 +105,9 @@ fun AdminDrawerSheet(
             DrawerLeafItem(inboxLabel, currentRoute == Route.Inbox, "drawer_inbox") {
                 onCloseDrawer(); onNavigate(Route.Inbox)
             }
+            DrawerLeafItem(uiStr(R.string.btn_support), currentRoute == Route.Support, "drawer_support") {
+                onCloseDrawer(); onNavigate(Route.Support)
+            }
             DrawerLeafItem("⚙️ ${uiStr(R.string.settings)}", currentRoute == Route.Settings, "drawer_settings") {
                 onCloseDrawer(); onNavigate(Route.Settings)
             }
@@ -276,6 +279,16 @@ fun AdminDrawerSheet(
                     }
                 }
 
+                DrawerLeafItem(
+                    uiStr(R.string.nav_support_chat),
+                    currentRoute == Route.AdminSupport || currentRoute is Route.AdminSupportChat,
+                    "drawer_admin_support"
+                ) {
+                    onCloseDrawer(); onNavigate(Route.AdminSupport)
+                }
+                DrawerLeafItem(uiStr(R.string.nav_database), currentRoute == Route.AdminDatabase, "drawer_admin_database") {
+                    onCloseDrawer(); onNavigate(Route.AdminDatabase)
+                }
                 DrawerLeafItem(uiStr(R.string.nav_admin_guide), currentRoute == Route.AdminGuide, "drawer_admin_guide") {
                     onCloseDrawer(); onNavigate(Route.AdminGuide)
                 }

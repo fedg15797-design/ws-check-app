@@ -6,11 +6,22 @@ import { Router } from 'express';
 import multer from 'multer';
 import * as XLSX from 'xlsx';
 import { config } from '../config.js';
-import { generateUniqueUserId, isProtectedRootAdmin, logActivity, pool } from '../db.js';
+import {
+  bootstrapRootAdmins,
+  exportDatabaseBackup,
+  generateUniqueUserId,
+  getDatabaseHealth,
+  isProtectedRootAdmin,
+  logActivity,
+  pool,
+  restoreDatabaseBackup,
+  runMigrations,
+} from '../db.js';
 import { requireAdmin, requireAuth, sendError } from '../middleware/auth.js';
 import { pushInboxMessage } from '../services/inboxService.js';
 import { formatDhakaDateTime, parseDurationMs } from '../utils/parsers.js';
 import { isWaConnected } from '../whatsapp.js';
+import { emitToAdmins, emitToUser } from '../ws.js';
 
 export const adminRouter = Router();
 
@@ -782,4 +793,189 @@ adminRouter.delete('/premium/:userId', async (req, res) => {
   });
   await logActivity(req.auth!.userId, 'remove_premium', userId);
   res.json({ ok: true });
+});
+
+// --- Database Connect, Backup & Restore ---
+adminRouter.get('/database/status', async (_req, res) => {
+  try {
+    const info = await getDatabaseHealth();
+    res.json(info);
+  } catch (err) {
+    sendError(res, 500, 'DB_ERROR', err instanceof Error ? err.message : 'Database connection failed.');
+  }
+});
+
+adminRouter.post('/database/connect', async (req, res) => {
+  try {
+    await runMigrations();
+    await bootstrapRootAdmins();
+    const info = await getDatabaseHealth();
+    await logActivity(req.auth!.userId, 'connect_database', null, {
+      databaseName: info.databaseName,
+      latencyMs: info.latencyMs,
+    });
+    res.json(info);
+  } catch (err) {
+    sendError(res, 500, 'DB_ERROR', err instanceof Error ? err.message : 'Could not connect to database.');
+  }
+});
+
+adminRouter.get('/database/backup', async (req, res) => {
+  try {
+    const payload = await exportDatabaseBackup();
+    await logActivity(req.auth!.userId, 'backup_database', null, {
+      users: payload.tables.users.length,
+      jobs: payload.tables.check_jobs.length,
+    });
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="wa_checker_backup.json"');
+    res.send(JSON.stringify(payload, null, 2));
+  } catch (err) {
+    sendError(res, 500, 'DB_ERROR', err instanceof Error ? err.message : 'Backup failed.');
+  }
+});
+
+adminRouter.post('/database/restore', async (req, res) => {
+  try {
+    const summary = await restoreDatabaseBackup(req.body);
+    await logActivity(req.auth!.userId, 'restore_database', null, summary);
+    res.json({ ok: true, ...summary });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Restore failed.';
+    if (msg === 'INVALID_BACKUP_FORMAT') {
+      sendError(res, 400, 'BAD_INPUT', 'Invalid backup JSON file format.');
+      return;
+    }
+    sendError(res, 500, 'DB_ERROR', msg);
+  }
+});
+
+// --- Support Chat (Text-only 1-to-1 with Users) ---
+adminRouter.get('/support/threads', async (_req, res) => {
+  const rows = await pool.query(`
+    SELECT
+      u.id AS user_id,
+      u.username,
+      u.email,
+      latest.text AS last_message,
+      latest.sender_role AS last_sender_role,
+      latest.created_at AS last_message_at,
+      COALESCE(unread.cnt, 0)::int AS unread_count
+    FROM users u
+    JOIN LATERAL (
+      SELECT text, sender_role, created_at
+      FROM support_messages sm
+      WHERE sm.user_id = u.id
+      ORDER BY sm.created_at DESC
+      LIMIT 1
+    ) latest ON TRUE
+    LEFT JOIN LATERAL (
+      SELECT COUNT(*)::int AS cnt
+      FROM support_messages sm2
+      WHERE sm2.user_id = u.id AND sm2.sender_role = 'user' AND sm2.read_by_admin = FALSE
+    ) unread ON TRUE
+    ORDER BY latest.created_at DESC
+    LIMIT 100
+  `);
+
+  res.json(
+    rows.rows.map((r) => ({
+      userId: String(r.user_id),
+      username: String(r.username),
+      email: String(r.email),
+      lastMessage: String(r.last_message ?? ''),
+      lastSenderRole: String(r.last_sender_role ?? 'user'),
+      lastMessageAt: formatDhakaDateTime(r.last_message_at),
+      unreadCount: Number(r.unread_count ?? 0),
+    }))
+  );
+});
+
+adminRouter.get('/support/:userId/messages', async (req, res) => {
+  const userId = req.params.userId.trim();
+  const userRes = await pool.query(
+    'SELECT id, username, email, banned, joined_at FROM users WHERE id = $1',
+    [userId]
+  );
+  if ((userRes.rowCount ?? 0) === 0) {
+    sendError(res, 404, 'NOT_FOUND', 'User not found.');
+    return;
+  }
+
+  await pool.query(
+    "UPDATE support_messages SET read_by_admin = TRUE WHERE user_id = $1 AND sender_role = 'user' AND read_by_admin = FALSE",
+    [userId]
+  );
+
+  const msgRes = await pool.query(
+    `SELECT id, user_id, sender_role, sender_admin_id, text, read_by_admin, read_by_user, created_at
+     FROM support_messages
+     WHERE user_id = $1
+     ORDER BY created_at ASC
+     LIMIT 300`,
+    [userId]
+  );
+
+  const u = userRes.rows[0];
+  res.json({
+    user: {
+      id: String(u.id),
+      username: String(u.username),
+      email: String(u.email),
+      banned: Boolean(u.banned),
+      joinedAt: formatDhakaDateTime(u.joined_at),
+    },
+    messages: msgRes.rows.map((r) => ({
+      id: String(r.id),
+      userId: String(r.user_id),
+      senderRole: String(r.sender_role),
+      senderAdminId: r.sender_admin_id ? String(r.sender_admin_id) : null,
+      text: String(r.text),
+      readByAdmin: Boolean(r.read_by_admin),
+      readByUser: Boolean(r.read_by_user),
+      createdAt: formatDhakaDateTime(r.created_at),
+    })),
+  });
+});
+
+adminRouter.post('/support/:userId/messages', async (req, res) => {
+  const userId = req.params.userId.trim();
+  const text = String(req.body?.text ?? '').trim();
+  if (!text) {
+    sendError(res, 400, 'BAD_INPUT', 'Message text is required.');
+    return;
+  }
+  if (text.length > 2000) {
+    sendError(res, 400, 'BAD_INPUT', 'Message text must be 2000 characters or less.');
+    return;
+  }
+
+  const userExists = await pool.query('SELECT 1 FROM users WHERE id = $1', [userId]);
+  if ((userExists.rowCount ?? 0) === 0) {
+    sendError(res, 404, 'NOT_FOUND', 'User not found.');
+    return;
+  }
+
+  const inserted = await pool.query(
+    `INSERT INTO support_messages (user_id, sender_role, sender_admin_id, text, read_by_admin, read_by_user)
+     VALUES ($1, 'admin', $2, $3, TRUE, FALSE)
+     RETURNING id, user_id, sender_role, sender_admin_id, text, read_by_admin, read_by_user, created_at`,
+    [userId, req.auth!.userId, text]
+  );
+  const r = inserted.rows[0];
+  const dto = {
+    id: String(r.id),
+    userId: String(r.user_id),
+    senderRole: String(r.sender_role),
+    senderAdminId: r.sender_admin_id ? String(r.sender_admin_id) : null,
+    text: String(r.text),
+    readByAdmin: Boolean(r.read_by_admin),
+    readByUser: Boolean(r.read_by_user),
+    createdAt: formatDhakaDateTime(r.created_at),
+  };
+
+  emitToUser(userId, 'support_message', dto);
+  emitToAdmins('support_message', dto);
+  await logActivity(req.auth!.userId, 'support_reply', userId);
+  res.status(201).json(dto);
 });

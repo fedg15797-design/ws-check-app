@@ -64,7 +64,8 @@ fun WaTopBar(
     onMenuClick: (() -> Unit)? = null,
     onBackClick: (() -> Unit)? = null,
     onInboxClick: (() -> Unit)? = null,
-    onSettingsClick: (() -> Unit)? = null
+    onSettingsClick: (() -> Unit)? = null,
+    extraActions: (@Composable RowScope.() -> Unit)? = null
 ) {
     CenterAlignedTopAppBar(
         title = {
@@ -98,6 +99,7 @@ fun WaTopBar(
             }
         },
         actions = {
+            extraActions?.invoke(this)
             if (onInboxClick != null) {
                 IconButton(
                     onClick = onInboxClick,

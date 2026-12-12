@@ -19,7 +19,7 @@ async function main() {
 
   const app = express();
   app.use(cors());
-  app.use(express.json({ limit: '2mb' }));
+  app.use(express.json({ limit: '25mb' }));
 
   app.get('/health', async (_req, res) => {
     try {

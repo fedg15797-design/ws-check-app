@@ -102,6 +102,9 @@ async function startSocket(
 
   return await new Promise<WaStatusPayload>((resolve) => {
     let settled = false;
+    let pairingRequested = false;
+    let pairingTimer: NodeJS.Timeout | undefined;
+
     const resolveOnce = (payload: WaStatusPayload) => {
       if (!settled) {
         settled = true;
@@ -111,49 +114,73 @@ async function startSocket(
 
     const timeout = setTimeout(() => {
       resolveOnce(entry.status);
-    }, 12_000);
+    }, 15_000);
 
-    if (options?.method === 'pairing' && options.phone && !sock.authState.creds.registered) {
+    const triggerPairing = async () => {
+      if (
+        pairingRequested ||
+        sessions.get(key) !== entry ||
+        options?.method !== 'pairing' ||
+        !options.phone ||
+        sock.authState.creds.registered
+      ) {
+        return;
+      }
+      pairingRequested = true;
+      if (pairingTimer) clearTimeout(pairingTimer);
+
       const cleanPhone = options.phone.replace(/\D/g, '');
-      setTimeout(async () => {
-        try {
-          const code = await sock.requestPairingCode(cleanPhone);
-          const expiresAt = new Date(Date.now() + 3 * 60_000).toISOString();
-          entry.status = {
-            state: 'connecting',
-            pairingCode: code,
-            expiresAt,
-          };
-          broadcastStatus(key, entry.status);
-          clearTimeout(timeout);
-          resolveOnce(entry.status);
-        } catch (err) {
-          entry.status = {
-            state: 'disconnected',
-            error: err instanceof Error ? err.message : 'Pairing code request failed',
-          };
-          broadcastStatus(key, entry.status);
-          clearTimeout(timeout);
-          resolveOnce(entry.status);
-        }
-      }, 2000);
-    }
-
-    sock.ev.on('connection.update', (update) => {
-      const { connection, lastDisconnect, qr } = update;
-
-      if (qr && options?.method !== 'pairing') {
+      try {
+        const code = await sock.requestPairingCode(cleanPhone);
+        if (sessions.get(key) !== entry) return;
+        const expiresAt = new Date(Date.now() + 3 * 60_000).toISOString();
         entry.status = {
           state: 'connecting',
-          qr,
-          expiresAt: new Date(Date.now() + 60_000).toISOString(),
+          pairingCode: code,
+          expiresAt,
+        };
+        broadcastStatus(key, entry.status);
+        clearTimeout(timeout);
+        resolveOnce(entry.status);
+      } catch (err) {
+        if (sessions.get(key) !== entry) return;
+        entry.status = {
+          state: 'disconnected',
+          error: err instanceof Error ? err.message : 'Pairing code request failed',
         };
         broadcastStatus(key, entry.status);
         clearTimeout(timeout);
         resolveOnce(entry.status);
       }
+    };
+
+    if (options?.method === 'pairing' && options.phone && !sock.authState.creds.registered) {
+      pairingTimer = setTimeout(() => {
+        void triggerPairing();
+      }, 3500);
+    }
+
+    sock.ev.on('connection.update', (update) => {
+      if (sessions.get(key) !== entry) return;
+      const { connection, lastDisconnect, qr } = update;
+
+      if (qr) {
+        if (options?.method === 'pairing') {
+          void triggerPairing();
+        } else {
+          entry.status = {
+            state: 'connecting',
+            qr,
+            expiresAt: new Date(Date.now() + 60_000).toISOString(),
+          };
+          broadcastStatus(key, entry.status);
+          clearTimeout(timeout);
+          resolveOnce(entry.status);
+        }
+      }
 
       if (connection === 'open') {
+        if (pairingTimer) clearTimeout(pairingTimer);
         entry.status = { state: 'connected' };
         broadcastStatus(key, entry.status);
         clearTimeout(timeout);
@@ -161,6 +188,7 @@ async function startSocket(
       }
 
       if (connection === 'close') {
+        if (pairingTimer) clearTimeout(pairingTimer);
         clearTimeout(timeout);
         const statusCode = (lastDisconnect?.error as { output?: { statusCode?: number } } | undefined)?.output?.statusCode;
         const loggedOut = statusCode === DisconnectReason.loggedOut || statusCode === 401;
@@ -180,7 +208,9 @@ async function startSocket(
           entry.status = { state: 'connecting' };
           broadcastStatus(key, entry.status);
           entry.reconnectTimer = setTimeout(() => {
-            void startSocket(key);
+            if (sessions.get(key) === entry) {
+              void startSocket(key);
+            }
           }, 3500);
         }
       }

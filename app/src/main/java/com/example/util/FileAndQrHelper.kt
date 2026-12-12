@@ -109,6 +109,21 @@ object FileHelper {
         return ext in setOf("txt", "csv", "xlsx", "xls")
     }
 
+    fun readUriBytes(
+        context: Context,
+        uri: Uri,
+        maxBytes: Int = 25 * 1024 * 1024
+    ): Result<ByteArray> {
+        return runCatching {
+            val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                ?: error("Unable to open file")
+            if (bytes.size > maxBytes) {
+                error("File exceeds size limit")
+            }
+            bytes
+        }
+    }
+
     fun readUriAsMultipart(
         context: Context,
         uri: Uri,

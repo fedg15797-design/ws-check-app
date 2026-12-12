@@ -13,6 +13,7 @@ import kotlinx.serialization.Serializable
     @Serializable data object HowToUse : Route
     @Serializable data object AllNumberFile : Route
     @Serializable data object Inbox : Route
+    @Serializable data object Support : Route
     @Serializable data object Settings : Route
 
     // Admin routes
@@ -44,5 +45,8 @@ import kotlinx.serialization.Serializable
     @Serializable data object AdminAddPremium : Route
     @Serializable data object AdminRemovePremium : Route
     @Serializable data object AdminPremiumList : Route
+    @Serializable data object AdminSupport : Route
+    @Serializable data class AdminSupportChat(val userId: String) : Route
+    @Serializable data object AdminDatabase : Route
     @Serializable data object AdminGuide : Route
 }

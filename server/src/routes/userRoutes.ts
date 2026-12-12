@@ -15,6 +15,7 @@ import {
   getWaStatus,
   resolveSessionKey,
 } from '../whatsapp.js';
+import { emitToAdmins, emitToUser } from '../ws.js';
 
 export const userRouter = Router();
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } });
@@ -189,8 +190,8 @@ userRouter.post('/wa/connect', async (req, res) => {
   const method = req.body?.method === 'pairing' ? 'pairing' : 'qr';
   const phone = req.body?.phone ? normalizePhoneForPairing(String(req.body.phone)) : undefined;
 
-  if (method === 'pairing' && (!phone || phone.length < 7)) {
-    sendError(res, 400, 'BAD_INPUT', 'Phone number must be at least 7 digits.');
+  if (method === 'pairing' && (!phone || phone.length < 7 || phone.length > 15)) {
+    sendError(res, 400, 'BAD_INPUT', 'Phone number with country code must be 7 to 15 digits.');
     return;
   }
 
@@ -224,4 +225,68 @@ userRouter.post('/wa/disconnect', async (req, res) => {
   const key = resolveSessionKey(auth.userId, auth.isAdmin, userOwnWaMode);
   await disconnectWhatsApp(key);
   res.json({ ok: true });
+});
+
+userRouter.get('/me/support/messages', async (req, res) => {
+  const auth = req.auth!;
+  await pool.query(
+    "UPDATE support_messages SET read_by_user = TRUE WHERE user_id = $1 AND sender_role = 'admin' AND read_by_user = FALSE",
+    [auth.userId]
+  );
+  const rows = await pool.query(
+    `SELECT id, user_id, sender_role, sender_admin_id, text, read_by_admin, read_by_user, created_at
+     FROM support_messages
+     WHERE user_id = $1
+     ORDER BY created_at ASC
+     LIMIT 300`,
+    [auth.userId]
+  );
+
+  res.json(
+    rows.rows.map((r) => ({
+      id: String(r.id),
+      userId: String(r.user_id),
+      senderRole: String(r.sender_role),
+      senderAdminId: r.sender_admin_id ? String(r.sender_admin_id) : null,
+      text: String(r.text),
+      readByAdmin: Boolean(r.read_by_admin),
+      readByUser: Boolean(r.read_by_user),
+      createdAt: formatDhakaDateTime(r.created_at),
+    }))
+  );
+});
+
+userRouter.post('/me/support/messages', async (req, res) => {
+  const auth = req.auth!;
+  const text = String(req.body?.text ?? '').trim();
+  if (!text) {
+    sendError(res, 400, 'BAD_INPUT', 'Message text is required.');
+    return;
+  }
+  if (text.length > 2000) {
+    sendError(res, 400, 'BAD_INPUT', 'Message text must be 2000 characters or less.');
+    return;
+  }
+
+  const inserted = await pool.query(
+    `INSERT INTO support_messages (user_id, sender_role, text, read_by_admin, read_by_user)
+     VALUES ($1, 'user', $2, FALSE, TRUE)
+     RETURNING id, user_id, sender_role, sender_admin_id, text, read_by_admin, read_by_user, created_at`,
+    [auth.userId, text]
+  );
+  const r = inserted.rows[0];
+  const dto = {
+    id: String(r.id),
+    userId: String(r.user_id),
+    senderRole: String(r.sender_role),
+    senderAdminId: null,
+    text: String(r.text),
+    readByAdmin: Boolean(r.read_by_admin),
+    readByUser: Boolean(r.read_by_user),
+    createdAt: formatDhakaDateTime(r.created_at),
+  };
+
+  emitToAdmins('support_message', dto);
+  emitToUser(auth.userId, 'support_message', dto);
+  res.status(201).json(dto);
 });

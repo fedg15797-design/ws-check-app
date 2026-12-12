@@ -53,6 +53,12 @@ data class MainUiState(
     val inbox: List<InboxMessageDto> = emptyList(),
     val inboxLoading: Boolean = false,
 
+    // Support Chat (Text-only)
+    val supportMessages: List<SupportMessageDto> = emptyList(),
+    val supportLoading: Boolean = false,
+    val supportSending: Boolean = false,
+    val supportError: String? = null,
+
     // Preferences
     val language: String = "en",
     val themeMode: String = "system"
@@ -122,6 +128,18 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                         val localeState = AppLocaleState(lang, localized)
                         val (title, body) = SystemMessageFormatter.formatInboxMessage(localized, localeState, event.message)
                         InboxSyncWorker.showNotification(app, title, body, event.message.id.hashCode())
+                    }
+                    is WsEvent.SupportMessage -> {
+                        val myId = _uiState.value.me?.user?.id
+                        if (myId != null && event.message.userId == myId) {
+                            _uiState.update { state ->
+                                if (state.supportMessages.any { it.id == event.message.id }) {
+                                    state
+                                } else {
+                                    state.copy(supportMessages = state.supportMessages + event.message)
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -366,25 +384,35 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val lang = _uiState.value.language
         val localized = app.withLocale(lang)
         val localeState = AppLocaleState(lang, localized)
-        if (clean.length < 7) {
+        if (clean.length !in 7..15) {
             _uiState.update {
                 it.copy(waActionMessage = localeState.getString(localized, R.string.err_phone_too_short))
             }
             return
         }
         viewModelScope.launch {
-            _uiState.update { it.copy(waLoading = true, waActionMessage = null, waConnectFailed = false) }
+            _uiState.update {
+                it.copy(
+                    waLoading = true,
+                    waActionMessage = null,
+                    waConnectFailed = false,
+                    waStatus = it.waStatus.copy(error = null)
+                )
+            }
             repo.connectWhatsApp(method = "pairing", phone = clean)
                 .onSuccess { status ->
                     _uiState.update { it.copy(waLoading = false, waStatus = status) }
                     startWaPollingWhileConnecting()
                 }
-                .onFailure {
+                .onFailure { err ->
+                    val apiErr = err as? ApiException
+                    val reason = apiErr?.message?.takeIf { it.isNotBlank() }
+                        ?: localeState.getString(localized, R.string.link_request_failed)
                     _uiState.update {
                         it.copy(
                             waLoading = false,
                             waConnectFailed = true,
-                            waActionMessage = localeState.getString(localized, R.string.link_request_failed)
+                            waActionMessage = reason
                         )
                     }
                 }
@@ -635,6 +663,42 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             _uiState.update { state ->
                 state.copy(inbox = state.inbox.map { if (it.id == id) it.copy(read = true) else it })
             }
+        }
+    }
+
+    // --- Support Chat (Text-only) ---
+    fun loadSupportMessages() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(supportLoading = true, supportError = null) }
+            repo.getMySupportMessages()
+                .onSuccess { list ->
+                    _uiState.update { it.copy(supportLoading = false, supportMessages = list) }
+                }
+                .onFailure { err ->
+                    _uiState.update { it.copy(supportLoading = false, supportError = err.message) }
+                }
+        }
+    }
+
+    fun sendSupportMessage(rawText: String) {
+        val trimmed = rawText.trim()
+        if (trimmed.isEmpty()) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(supportSending = true, supportError = null) }
+            repo.sendMySupportMessage(trimmed)
+                .onSuccess { msg ->
+                    _uiState.update { state ->
+                        val updated = if (state.supportMessages.any { it.id == msg.id }) {
+                            state.supportMessages
+                        } else {
+                            state.supportMessages + msg
+                        }
+                        state.copy(supportSending = false, supportMessages = updated)
+                    }
+                }
+                .onFailure { err ->
+                    _uiState.update { it.copy(supportSending = false, supportError = err.message) }
+                }
         }
     }
 }

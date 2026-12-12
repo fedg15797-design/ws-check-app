@@ -132,4 +132,37 @@ interface WaApiService {
 
     @DELETE("admin/premium/{userId}")
     suspend fun removePremium(@Path("userId") userId: String): SimpleOkResponse
+
+    // --- Support Chat (Text Only) ---
+    @GET("me/support/messages")
+    suspend fun getMySupportMessages(): List<SupportMessageDto>
+
+    @POST("me/support/messages")
+    suspend fun sendMySupportMessage(@Body body: SendSupportMessageRequest): SupportMessageDto
+
+    @GET("admin/support/threads")
+    suspend fun getAdminSupportThreads(): List<SupportThreadDto>
+
+    @GET("admin/support/{userId}/messages")
+    suspend fun getAdminSupportMessages(@Path("userId") userId: String): AdminSupportMessagesResponse
+
+    @POST("admin/support/{userId}/messages")
+    suspend fun sendAdminSupportMessage(
+        @Path("userId") userId: String,
+        @Body body: SendSupportMessageRequest
+    ): SupportMessageDto
+
+    // --- Admin Database ---
+    @GET("admin/database/status")
+    suspend fun getDatabaseStatus(): DatabaseStatusResponse
+
+    @POST("admin/database/connect")
+    suspend fun connectDatabase(): DatabaseStatusResponse
+
+    @Streaming
+    @GET("admin/database/backup")
+    suspend fun backupDatabase(): Response<ResponseBody>
+
+    @POST("admin/database/restore")
+    suspend fun restoreDatabase(@Body body: RequestBody): DatabaseRestoreResponse
 }

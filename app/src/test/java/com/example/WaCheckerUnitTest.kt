@@ -38,11 +38,15 @@ class WaCheckerUnitTest {
     }
 
     @Test
-    fun pairingPhoneNormalizerSupportsPlusNoPlusAndBangladeshFormats() {
+    fun pairingPhoneNormalizerSupportsPlusNoPlusAndAnyCountryFormats() {
         assertEquals("8801320515810", PhoneNumberParser.normalizeForPairing("+8801320515810"))
         assertEquals("8801320515810", PhoneNumberParser.normalizeForPairing("8801320515810"))
         assertEquals("8801320515810", PhoneNumberParser.normalizeForPairing("01320515810"))
         assertEquals("8801320515810", PhoneNumberParser.normalizeForPairing("+881320515810"))
         assertEquals("919876543210", PhoneNumberParser.normalizeForPairing("+91 98765-43210"))
+        assertEquals("14155552671", PhoneNumberParser.normalizeForPairing("+1 (415) 555-2671"))
+        assertEquals("447700900077", PhoneNumberParser.normalizeForPairing("+44 7700 900077"))
+        assertEquals("966501234567", PhoneNumberParser.normalizeForPairing("00966501234567"))
+        assertEquals("971501234567", PhoneNumberParser.normalizeForPairing("971501234567"))
     }
 }

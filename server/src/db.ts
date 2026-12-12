@@ -135,6 +135,19 @@ export async function runMigrations(): Promise<void> {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
     CREATE INDEX IF NOT EXISTS idx_activity_log_created ON activity_log (created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS support_messages (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      user_id VARCHAR(9) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      sender_role TEXT NOT NULL CHECK (sender_role IN ('user', 'admin')),
+      sender_admin_id VARCHAR(9) REFERENCES users(id) ON DELETE SET NULL,
+      text TEXT NOT NULL,
+      read_by_admin BOOLEAN NOT NULL DEFAULT FALSE,
+      read_by_user BOOLEAN NOT NULL DEFAULT FALSE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS idx_support_user_created ON support_messages (user_id, created_at ASC);
+    CREATE INDEX IF NOT EXISTS idx_support_unread_admin ON support_messages (user_id) WHERE sender_role = 'user' AND read_by_admin = FALSE;
   `);
 }
 
@@ -215,4 +228,321 @@ export async function logActivity(
        SELECT id FROM activity_log ORDER BY created_at DESC LIMIT 200
      )`
   );
+}
+
+export interface DatabaseStatusInfo {
+  connected: boolean;
+  databaseName: string;
+  serverVersion: string;
+  latencyMs: number;
+  checkedAt: string;
+  tables: {
+    users: number;
+    admins: number;
+    premiumUsers: number;
+    checkJobs: number;
+    checkHistory: number;
+    inboxMessages: number;
+    supportMessages: number;
+    scheduledBroadcasts: number;
+  };
+}
+
+export async function getDatabaseHealth(): Promise<DatabaseStatusInfo> {
+  const start = Date.now();
+  const metaRes = await pool.query(
+    `SELECT current_database() AS db_name, split_part(version(), ' ', 2) AS pg_version`
+  );
+  const latencyMs = Math.max(1, Date.now() - start);
+  const countsRes = await pool.query(`
+    SELECT
+      (SELECT COUNT(*)::int FROM users) AS users,
+      (SELECT COUNT(*)::int FROM admins) AS admins,
+      (SELECT COUNT(*)::int FROM premium_users) AS premium_users,
+      (SELECT COUNT(*)::int FROM check_jobs) AS check_jobs,
+      (SELECT COUNT(*)::int FROM check_history) AS check_history,
+      (SELECT COUNT(*)::int FROM inbox_messages) AS inbox_messages,
+      (SELECT COUNT(*)::int FROM support_messages) AS support_messages,
+      (SELECT COUNT(*)::int FROM scheduled_broadcasts) AS scheduled_broadcasts
+  `);
+  const c = countsRes.rows[0];
+  return {
+    connected: true,
+    databaseName: String(metaRes.rows[0]?.db_name ?? 'postgresql'),
+    serverVersion: `PostgreSQL ${String(metaRes.rows[0]?.pg_version ?? '')}`.trim(),
+    latencyMs,
+    checkedAt: new Date().toISOString(),
+    tables: {
+      users: Number(c.users ?? 0),
+      admins: Number(c.admins ?? 0),
+      premiumUsers: Number(c.premium_users ?? 0),
+      checkJobs: Number(c.check_jobs ?? 0),
+      checkHistory: Number(c.check_history ?? 0),
+      inboxMessages: Number(c.inbox_messages ?? 0),
+      supportMessages: Number(c.support_messages ?? 0),
+      scheduledBroadcasts: Number(c.scheduled_broadcasts ?? 0),
+    },
+  };
+}
+
+export interface DatabaseBackupPayload {
+  version: number;
+  exportedAt: string;
+  tables: {
+    users: Record<string, unknown>[];
+    admins: Record<string, unknown>[];
+    settings: Record<string, unknown>[];
+    premium_users: Record<string, unknown>[];
+    check_jobs: Record<string, unknown>[];
+    job_numbers: Record<string, unknown>[];
+    check_history: Record<string, unknown>[];
+    inbox_messages: Record<string, unknown>[];
+    scheduled_broadcasts: Record<string, unknown>[];
+    support_messages: Record<string, unknown>[];
+    activity_log: Record<string, unknown>[];
+  };
+}
+
+export async function exportDatabaseBackup(): Promise<DatabaseBackupPayload> {
+  const [
+    users,
+    admins,
+    settings,
+    premiumUsers,
+    checkJobs,
+    jobNumbers,
+    checkHistory,
+    inboxMessages,
+    scheduledBroadcasts,
+    supportMessages,
+    activityLog,
+  ] = await Promise.all([
+    pool.query('SELECT id, username, email, password_hash, banned, joined_at FROM users ORDER BY joined_at ASC'),
+    pool.query('SELECT user_id, is_root, added_at FROM admins ORDER BY added_at ASC'),
+    pool.query('SELECT * FROM settings ORDER BY id ASC'),
+    pool.query('SELECT * FROM premium_users ORDER BY granted_at ASC'),
+    pool.query('SELECT * FROM check_jobs ORDER BY created_at ASC'),
+    pool.query('SELECT * FROM job_numbers ORDER BY id ASC'),
+    pool.query('SELECT * FROM check_history ORDER BY id ASC'),
+    pool.query('SELECT * FROM inbox_messages ORDER BY created_at ASC'),
+    pool.query('SELECT * FROM scheduled_broadcasts ORDER BY created_at ASC'),
+    pool.query('SELECT * FROM support_messages ORDER BY created_at ASC'),
+    pool.query('SELECT * FROM activity_log ORDER BY id ASC'),
+  ]);
+
+  return {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    tables: {
+      users: users.rows,
+      admins: admins.rows,
+      settings: settings.rows,
+      premium_users: premiumUsers.rows,
+      check_jobs: checkJobs.rows,
+      job_numbers: jobNumbers.rows,
+      check_history: checkHistory.rows,
+      inbox_messages: inboxMessages.rows,
+      scheduled_broadcasts: scheduledBroadcasts.rows,
+      support_messages: supportMessages.rows,
+      activity_log: activityLog.rows,
+    },
+  };
+}
+
+export async function restoreDatabaseBackup(payload: unknown): Promise<{
+  restoredUsers: number;
+  restoredJobs: number;
+  restoredMessages: number;
+}> {
+  if (!payload || typeof payload !== 'object' || !('tables' in payload)) {
+    throw new Error('INVALID_BACKUP_FORMAT');
+  }
+  const t = (payload as DatabaseBackupPayload).tables;
+  if (!t || !Array.isArray(t.users) || !Array.isArray(t.admins)) {
+    throw new Error('INVALID_BACKUP_FORMAT');
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    await client.query(`
+      TRUNCATE TABLE
+        support_messages,
+        activity_log,
+        scheduled_broadcasts,
+        inbox_messages,
+        check_history,
+        job_numbers,
+        check_jobs,
+        premium_users,
+        admins,
+        users
+      RESTART IDENTITY CASCADE
+    `);
+
+    for (const u of t.users) {
+      await client.query(
+        `INSERT INTO users (id, username, email, password_hash, banned, joined_at)
+         VALUES ($1, $2, $3, $4, $5, $6)
+         ON CONFLICT (id) DO NOTHING`,
+        [u.id, u.username, u.email, u.password_hash, Boolean(u.banned), u.joined_at ?? new Date().toISOString()]
+      );
+    }
+
+    for (const a of t.admins) {
+      await client.query(
+        `INSERT INTO admins (user_id, is_root, added_at)
+         VALUES ($1, $2, $3)
+         ON CONFLICT (user_id) DO NOTHING`,
+        [a.user_id, Boolean(a.is_root), a.added_at ?? new Date().toISOString()]
+      );
+    }
+
+    if (Array.isArray(t.settings) && t.settings.length > 0) {
+      const s = t.settings[0];
+      await client.query(
+        `INSERT INTO settings (id, delay_seconds, check_limit, welcome_message, pin_message, daily_report_enabled, daily_report_hour, user_own_wa_mode, maintenance, updated_at)
+         VALUES (1, $1, $2, $3, $4, $5, $6, $7, $8, $9)
+         ON CONFLICT (id) DO UPDATE SET
+           delay_seconds = EXCLUDED.delay_seconds,
+           check_limit = EXCLUDED.check_limit,
+           welcome_message = EXCLUDED.welcome_message,
+           pin_message = EXCLUDED.pin_message,
+           daily_report_enabled = EXCLUDED.daily_report_enabled,
+           daily_report_hour = EXCLUDED.daily_report_hour,
+           user_own_wa_mode = EXCLUDED.user_own_wa_mode,
+           maintenance = EXCLUDED.maintenance,
+           updated_at = EXCLUDED.updated_at`,
+        [
+          Number(s.delay_seconds ?? 2.5),
+          Number(s.check_limit ?? 0),
+          s.welcome_message ?? null,
+          s.pin_message ?? null,
+          Boolean(s.daily_report_enabled),
+          Number(s.daily_report_hour ?? 0),
+          Boolean(s.user_own_wa_mode),
+          Boolean(s.maintenance),
+          s.updated_at ?? new Date().toISOString(),
+        ]
+      );
+    }
+
+    if (Array.isArray(t.premium_users)) {
+      for (const p of t.premium_users) {
+        await client.query(
+          `INSERT INTO premium_users (user_id, duration, daily_limit, expires_at, expired_notified, granted_at)
+           VALUES ($1, $2, $3, $4, $5, $6)
+           ON CONFLICT (user_id) DO NOTHING`,
+          [p.user_id, p.duration, Number(p.daily_limit ?? 100), p.expires_at, Boolean(p.expired_notified), p.granted_at ?? new Date().toISOString()]
+        );
+      }
+    }
+
+    const jobs = Array.isArray(t.check_jobs) ? t.check_jobs : [];
+    for (const j of jobs) {
+      await client.query(
+        `INSERT INTO check_jobs (id, user_id, status, total, done, has_count, no_count, err_count, created_at, started_at, finished_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+         ON CONFLICT (id) DO NOTHING`,
+        [
+          j.id,
+          j.user_id,
+          j.status ?? 'done',
+          Number(j.total ?? 0),
+          Number(j.done ?? 0),
+          Number(j.has_count ?? 0),
+          Number(j.no_count ?? 0),
+          Number(j.err_count ?? 0),
+          j.created_at ?? new Date().toISOString(),
+          j.started_at ?? null,
+          j.finished_at ?? null,
+        ]
+      );
+    }
+
+    if (Array.isArray(t.job_numbers)) {
+      for (const n of t.job_numbers) {
+        await client.query(
+          `INSERT INTO job_numbers (id, job_id, phone_number, position, result, checked_at)
+           VALUES ($1, $2, $3, $4, $5, $6)
+           ON CONFLICT (id) DO NOTHING`,
+          [n.id, n.job_id, n.phone_number, Number(n.position ?? 0), n.result ?? 'pending', n.checked_at ?? null]
+        );
+      }
+    }
+
+    if (Array.isArray(t.check_history)) {
+      for (const h of t.check_history) {
+        await client.query(
+          `INSERT INTO check_history (id, user_id, job_id, total, has_count, no_count, err_count, checked_at)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+           ON CONFLICT (id) DO NOTHING`,
+          [h.id, h.user_id, h.job_id ?? null, Number(h.total ?? 0), Number(h.has_count ?? 0), Number(h.no_count ?? 0), Number(h.err_count ?? 0), h.checked_at ?? new Date().toISOString()]
+        );
+      }
+    }
+
+    const inboxRows = Array.isArray(t.inbox_messages) ? t.inbox_messages : [];
+    for (const m of inboxRows) {
+      await client.query(
+        `INSERT INTO inbox_messages (id, user_id, type, params, text, media_url, media_type, read, created_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+         ON CONFLICT (id) DO NOTHING`,
+        [m.id, m.user_id, m.type, JSON.stringify(m.params ?? {}), m.text ?? null, m.media_url ?? null, m.media_type ?? null, Boolean(m.read), m.created_at ?? new Date().toISOString()]
+      );
+    }
+
+    if (Array.isArray(t.scheduled_broadcasts)) {
+      for (const sb of t.scheduled_broadcasts) {
+        await client.query(
+          `INSERT INTO scheduled_broadcasts (id, admin_id, text, scheduled_at, status, sent_count, failed_count, created_at)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+           ON CONFLICT (id) DO NOTHING`,
+          [sb.id, sb.admin_id, sb.text, sb.scheduled_at, sb.status ?? 'pending', Number(sb.sent_count ?? 0), Number(sb.failed_count ?? 0), sb.created_at ?? new Date().toISOString()]
+        );
+      }
+    }
+
+    const supportRows = Array.isArray(t.support_messages) ? t.support_messages : [];
+    for (const sm of supportRows) {
+      await client.query(
+        `INSERT INTO support_messages (id, user_id, sender_role, sender_admin_id, text, read_by_admin, read_by_user, created_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+         ON CONFLICT (id) DO NOTHING`,
+        [sm.id, sm.user_id, sm.sender_role, sm.sender_admin_id ?? null, sm.text, Boolean(sm.read_by_admin), Boolean(sm.read_by_user), sm.created_at ?? new Date().toISOString()]
+      );
+    }
+
+    if (Array.isArray(t.activity_log)) {
+      for (const al of t.activity_log) {
+        await client.query(
+          `INSERT INTO activity_log (id, admin_id, action, target_user_id, details, created_at)
+           VALUES ($1, $2, $3, $4, $5, $6)
+           ON CONFLICT (id) DO NOTHING`,
+          [al.id, al.admin_id ?? null, al.action, al.target_user_id ?? null, JSON.stringify(al.details ?? {}), al.created_at ?? new Date().toISOString()]
+        );
+      }
+    }
+
+    // Sync serial sequences
+    await client.query(`SELECT setval(pg_get_serial_sequence('job_numbers', 'id'), COALESCE((SELECT MAX(id) FROM job_numbers), 1), true)`);
+    await client.query(`SELECT setval(pg_get_serial_sequence('check_history', 'id'), COALESCE((SELECT MAX(id) FROM check_history), 1), true)`);
+    await client.query(`SELECT setval(pg_get_serial_sequence('activity_log', 'id'), COALESCE((SELECT MAX(id) FROM activity_log), 1), true)`);
+
+    await client.query('COMMIT');
+
+    await bootstrapRootAdmins();
+
+    return {
+      restoredUsers: t.users.length,
+      restoredJobs: jobs.length,
+      restoredMessages: inboxRows.length + supportRows.length,
+    };
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
 }

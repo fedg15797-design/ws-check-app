@@ -8,6 +8,7 @@ import com.example.R
 import com.example.WaCheckerApp
 import com.example.data.model.*
 import com.example.data.remote.ApiException
+import com.example.data.remote.WsEvent
 import com.example.util.AppLocaleState
 import com.example.util.FileHelper
 import com.example.util.withLocale
@@ -42,7 +43,19 @@ data class AdminUiState(
     val grantedPremium: GrantPremiumResponse? = null,
     val exportedBytes: ByteArray? = null,
     val exportedFileName: String? = null,
-    val exportedCount: Int = 0
+    val exportedCount: Int = 0,
+
+    // Database Connect, Backup & Restore
+    val dbConnected: Boolean = false,
+    val dbStatus: DatabaseStatusResponse? = null,
+    val dbBackupBytes: ByteArray? = null,
+    val dbBackupFileName: String? = null,
+
+    // Support Chat (1-to-1 with User)
+    val supportThreads: List<SupportThreadDto> = emptyList(),
+    val activeSupportUser: UserDto? = null,
+    val activeSupportMessages: List<SupportMessageDto> = emptyList(),
+    val supportSending: Boolean = false
 )
 
 class AdminViewModel(application: Application) : AndroidViewModel(application) {
@@ -52,6 +65,27 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _state = MutableStateFlow(AdminUiState())
     val state: StateFlow<AdminUiState> = _state.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            app.container.wsManager.events.collect { event ->
+                if (event is WsEvent.SupportMessage) {
+                    val msg = event.message
+                    _state.update { s ->
+                        val updatedMsgs = if (s.activeSupportUser?.id == msg.userId && s.activeSupportMessages.none { it.id == msg.id }) {
+                            s.activeSupportMessages + msg
+                        } else {
+                            s.activeSupportMessages
+                        }
+                        s.copy(activeSupportMessages = updatedMsgs)
+                    }
+                    repo.getAdminSupportThreads().onSuccess { threads ->
+                        _state.update { it.copy(supportThreads = threads) }
+                    }
+                }
+            }
+        }
+    }
 
     private suspend fun localeHelper(): Pair<android.content.Context, AppLocaleState> {
         val lang = prefs.getLanguage()
@@ -559,6 +593,149 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
                     val apiErr = e as? ApiException
                     val errMsg = if (apiErr?.code == "NOT_FOUND") ls.getString(ctx, R.string.premium_user_not_found) else apiErr?.message
                     _state.update { it.copy(loading = false, error = errMsg) }
+                }
+        }
+    }
+
+    // --- Database Connect, Backup & Restore ---
+    fun connectDatabase() {
+        viewModelScope.launch {
+            val (ctx, ls) = localeHelper()
+            _state.update { it.copy(loading = true, error = null, message = null) }
+            repo.connectDatabase()
+                .onSuccess { info ->
+                    _state.update {
+                        it.copy(
+                            loading = false,
+                            dbConnected = info.connected,
+                            dbStatus = info,
+                            message = ls.getString(ctx, R.string.db_connected_success, info.databaseName, info.latencyMs)
+                        )
+                    }
+                }
+                .onFailure { e ->
+                    _state.update {
+                        it.copy(
+                            loading = false,
+                            dbConnected = false,
+                            error = e.message ?: ls.getString(ctx, R.string.db_connect_failed)
+                        )
+                    }
+                }
+        }
+    }
+
+    fun backupDatabase() {
+        viewModelScope.launch {
+            val (ctx, ls) = localeHelper()
+            _state.update { it.copy(loading = true, error = null, message = null) }
+            repo.backupDatabase()
+                .onSuccess { resp ->
+                    val body = resp.body()
+                    if (!resp.isSuccessful || body == null) {
+                        _state.update { it.copy(loading = false, error = ls.getString(ctx, R.string.db_backup_failed)) }
+                        return@onSuccess
+                    }
+                    val bytes = body.bytes()
+                    val fileName = "wa_checker_backup_${FileHelper.timestampTag()}.json"
+                    FileHelper.saveToDownloads(app, fileName, "application/json", bytes)
+                    _state.update {
+                        it.copy(
+                            loading = false,
+                            dbBackupBytes = bytes,
+                            dbBackupFileName = fileName,
+                            message = ls.getString(ctx, R.string.db_backup_success, fileName)
+                        )
+                    }
+                }
+                .onFailure { e ->
+                    _state.update { it.copy(loading = false, error = e.message ?: ls.getString(ctx, R.string.db_backup_failed)) }
+                }
+        }
+    }
+
+    fun restoreDatabase(uri: Uri) {
+        viewModelScope.launch {
+            val (ctx, ls) = localeHelper()
+            _state.update { it.copy(loading = true, error = null, message = null) }
+            val bytes = FileHelper.readUriBytes(app, uri).getOrNull()
+            if (bytes == null) {
+                _state.update { it.copy(loading = false, error = ls.getString(ctx, R.string.file_processing_error)) }
+                return@launch
+            }
+            repo.restoreDatabase(bytes)
+                .onSuccess { res ->
+                    _state.update {
+                        it.copy(
+                            loading = false,
+                            message = ls.getString(ctx, R.string.db_restore_success, res.restoredUsers, res.restoredJobs)
+                        )
+                    }
+                    repo.connectDatabase().onSuccess { info ->
+                        _state.update { it.copy(dbConnected = info.connected, dbStatus = info) }
+                    }
+                }
+                .onFailure { e ->
+                    _state.update { it.copy(loading = false, error = e.message ?: ls.getString(ctx, R.string.db_restore_failed)) }
+                }
+        }
+    }
+
+    // --- Admin Support Chat (1-to-1 text only) ---
+    fun loadSupportThreads() {
+        viewModelScope.launch {
+            _state.update { it.copy(loading = true, error = null) }
+            repo.getAdminSupportThreads()
+                .onSuccess { list -> _state.update { it.copy(loading = false, supportThreads = list) } }
+                .onFailure { e -> _state.update { it.copy(loading = false, error = e.message) } }
+        }
+    }
+
+    fun openSupportChat(userId: String) {
+        val cleanId = userId.trim()
+        if (cleanId.isEmpty()) return
+        viewModelScope.launch {
+            val (ctx, ls) = localeHelper()
+            _state.update { it.copy(loading = true, error = null) }
+            repo.getAdminSupportMessages(cleanId)
+                .onSuccess { res ->
+                    _state.update {
+                        it.copy(
+                            loading = false,
+                            activeSupportUser = res.user,
+                            activeSupportMessages = res.messages
+                        )
+                    }
+                    repo.getAdminSupportThreads().onSuccess { list ->
+                        _state.update { it.copy(supportThreads = list) }
+                    }
+                }
+                .onFailure { e ->
+                    val apiErr = e as? ApiException
+                    val errMsg = if (apiErr?.code == "NOT_FOUND") ls.getString(ctx, R.string.user_not_found) else apiErr?.message
+                    _state.update { it.copy(loading = false, error = errMsg) }
+                }
+        }
+    }
+
+    fun sendAdminSupportReply(userId: String, rawText: String) {
+        val trimmed = rawText.trim()
+        if (trimmed.isEmpty()) return
+        viewModelScope.launch {
+            _state.update { it.copy(supportSending = true, error = null) }
+            repo.sendAdminSupportMessage(userId.trim(), trimmed)
+                .onSuccess { msg ->
+                    _state.update { s ->
+                        val updated = if (s.activeSupportMessages.any { it.id == msg.id }) {
+                            s.activeSupportMessages
+                        } else {
+                            s.activeSupportMessages + msg
+                        }
+                        s.copy(supportSending = false, activeSupportMessages = updated)
+                    }
+                }
+                .onFailure { e ->
+                    _state.update { it.copy(supportSending = false, error = e.message) }
                 }
         }
     }

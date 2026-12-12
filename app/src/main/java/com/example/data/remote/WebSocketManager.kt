@@ -3,6 +3,7 @@ package com.example.data.remote
 import com.example.Config
 import com.example.data.model.CheckJobDto
 import com.example.data.model.InboxMessageDto
+import com.example.data.model.SupportMessageDto
 import com.example.data.model.WaStatusResponse
 import com.squareup.moshi.Moshi
 import kotlinx.coroutines.*
@@ -17,6 +18,7 @@ sealed class WsEvent {
     data class CheckProgress(val job: CheckJobDto) : WsEvent()
     data class CheckDone(val job: CheckJobDto) : WsEvent()
     data class InboxNew(val message: InboxMessageDto) : WsEvent()
+    data class SupportMessage(val message: SupportMessageDto) : WsEvent()
 }
 
 class WebSocketManager(
@@ -117,6 +119,11 @@ class WebSocketManager(
                 "inbox_new" -> {
                     moshi.adapter(InboxMessageDto::class.java).fromJson(payloadStr)?.let {
                         _events.tryEmit(WsEvent.InboxNew(it))
+                    }
+                }
+                "support_message" -> {
+                    moshi.adapter(SupportMessageDto::class.java).fromJson(payloadStr)?.let {
+                        _events.tryEmit(WsEvent.SupportMessage(it))
                     }
                 }
             }

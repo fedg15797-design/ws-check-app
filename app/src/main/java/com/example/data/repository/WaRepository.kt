@@ -156,6 +156,38 @@ class WaRepository(
     suspend fun removePremium(userId: String): Result<SimpleOkResponse> =
         safeCall { api.removePremium(userId) }
 
+    // --- Support Chat ---
+    suspend fun getMySupportMessages(): Result<List<SupportMessageDto>> =
+        safeCall { api.getMySupportMessages() }
+
+    suspend fun sendMySupportMessage(text: String): Result<SupportMessageDto> =
+        safeCall { api.sendMySupportMessage(SendSupportMessageRequest(text.trim())) }
+
+    suspend fun getAdminSupportThreads(): Result<List<SupportThreadDto>> =
+        safeCall { api.getAdminSupportThreads() }
+
+    suspend fun getAdminSupportMessages(userId: String): Result<AdminSupportMessagesResponse> =
+        safeCall { api.getAdminSupportMessages(userId.trim()) }
+
+    suspend fun sendAdminSupportMessage(userId: String, text: String): Result<SupportMessageDto> =
+        safeCall { api.sendAdminSupportMessage(userId.trim(), SendSupportMessageRequest(text.trim())) }
+
+    // --- Database ---
+    suspend fun getDatabaseStatus(): Result<DatabaseStatusResponse> =
+        safeCall { api.getDatabaseStatus() }
+
+    suspend fun connectDatabase(): Result<DatabaseStatusResponse> =
+        safeCall { api.connectDatabase() }
+
+    suspend fun backupDatabase(): Result<Response<ResponseBody>> =
+        safeCall { api.backupDatabase() }
+
+    suspend fun restoreDatabase(jsonBytes: ByteArray): Result<DatabaseRestoreResponse> =
+        safeCall {
+            val body = jsonBytes.toRequestBody("application/json; charset=utf-8".toMediaTypeOrNull())
+            api.restoreDatabase(body)
+        }
+
     private suspend inline fun <T> safeCall(crossinline block: suspend () -> T): Result<T> {
         return try {
             Result.success(block())

@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WA Checker</string>
+
+    <!-- Common -->
+    <string name="cancel">বাতিল</string>
+    <string name="confirm">নিশ্চিত করুন</string>
+    <string name="ok">ঠিক আছে</string>
+    <string name="save">সংরক্ষণ</string>
+    <string name="clear">মুছুন</string>
+    <string name="copy">কপি</string>
+    <string name="copied">ক্লিপবোর্ডে কপি হয়েছে</string>
+    <string name="retry">আবার চেষ্টা করুন</string>
+    <string name="loading">লোড হচ্ছে...</string>
+    <string name="yes">হ্যাঁ</string>
+    <string name="no">না</string>
+    <string name="close">বন্ধ</string>
+    <string name="back">পেছনে</string>
+    <string name="delete">মুছুন</string>
+    <string name="submit">জমা দিন</string>
+    <string name="next">পরবর্তী</string>
+    <string name="settings">সেটিংস</string>
+    <string name="language">ভাষা</string>
+    <string name="theme_mode">থিম</string>
+    <string name="theme_system">সিস্টেম ডিফল্ট</string>
+    <string name="theme_light">লাইট</string>
+    <string name="theme_dark">ডার্ক</string>
+    <string name="english">English</string>
+    <string name="bengali">বাংলা</string>
+    <string name="network_error">নেটওয়ার্ক সমস্যা। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</string>
+
+    <!-- Auth: Register & Login -->
+    <string name="create_account">অ্যাকাউন্ট তৈরি</string>
+    <string name="username">ইউজারনেম</string>
+    <string name="email">ইমেইল</string>
+    <string name="password">পাসওয়ার্ড</string>
+    <string name="confirm_password">পাসওয়ার্ড নিশ্চিত করুন</string>
+    <string name="already_have_account_login">আগে থেকেই অ্যাকাউন্ট আছে? লগইন করুন</string>
+    <string name="username_or_email">ইউজারনেম বা ইমেইল</string>
+    <string name="login">লগইন</string>
+    <string name="create_new_account">নতুন অ্যাকাউন্ট তৈরি করুন</string>
+    <string name="incorrect_login">ইউজারনেম/ইমেইল বা পাসওয়ার্ড ভুল।</string>
+    <string name="err_username_invalid">ইউজারনেম ৩ থেকে ২০ অক্ষরের মধ্যে হতে হবে (শুধু ইংরেজি অক্ষর, সংখ্যা ও _ )।</string>
+    <string name="err_username_taken">এই ইউজারনেমটি আগে থেকেই ব্যবহৃত হয়েছে।</string>
+    <string name="err_email_invalid">সঠিক ইমেইল ঠিকানা লিখুন।</string>
+    <string name="err_email_taken">এই ইমেইলটি আগে থেকেই নিবন্ধিত।</string>
+    <string name="err_password_short">পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।</string>
+    <string name="err_password_mismatch">পাসওয়ার্ড দুটি মেলেনি।</string>
+    <string name="logout">লগআউট</string>
+    <string name="logout_confirm">আপনি কি নিশ্চিতভাবে লগআউট করতে চান?</string>
+    <string name="show_password">পাসওয়ার্ড দেখুন</string>
+    <string name="hide_password">পাসওয়ার্ড লুকান</string>
+
+    <!-- Home & User Panel -->
+    <string name="default_welcome">WA Checker-এ স্বাগতম! কোন ফোন নাম্বারে WhatsApp আছে তা যাচাই করুন। প্রথমে নিচের বাটন থেকে WhatsApp সংযুক্ত করুন।</string>
+    <string name="pin_message_title">📌 পিন বার্তা</string>
+    <string name="premium_member_banner">⭐ আপনি একজন প্রিমিয়াম মেম্বার!</string>
+    <string name="premium_member_title">⭐ প্রিমিয়াম মেম্বার</string>
+    <string name="daily_limit">দৈনিক লিমিট</string>
+    <string name="expires_on">মেয়াদ শেষ: %s</string>
+    <string name="user_id_label">ইউজার আইডি</string>
+    <string name="wa_status_label">WhatsApp অবস্থা</string>
+    <string name="wa_connected">সংযুক্ত</string>
+    <string name="wa_disconnected">বিচ্ছিন্ন</string>
+    <string name="wa_connecting">সংযোগ হচ্ছে</string>
+
+    <string name="btn_connect_wa">🔗 WhatsApp যুক্ত করুন</string>
+    <string name="btn_check_numbers">🔍 নাম্বার চেক করুন</string>
+    <string name="btn_my_limit">📊 আমার লিমিট</string>
+    <string name="btn_download_results">📥 ফলাফল ডাউনলোড</string>
+    <string name="btn_how_to_use">📖 ব্যবহারবিধি</string>
+    <string name="btn_all_number_file">📁 সব নাম্বার ফাইল</string>
+    <string name="btn_inbox">📩 ইনবক্স</string>
+
+    <!-- Ban & Maintenance -->
+    <string name="msg_banned">আপনাকে এই অ্যাপ ব্যবহার থেকে ব্যান করা হয়েছে।</string>
+    <string name="msg_maintenance">অ্যাপটি রক্ষণাবেক্ষণের কাজ চলছে। অনুগ্রহ করে পরে আবার চেষ্টা করুন।</string>
+
+    <!-- Connect WhatsApp -->
+    <string name="connect_qr">📷 QR কোড দিয়ে যুক্ত করুন</string>
+    <string name="connect_phone">🔑 ফোন নাম্বার দিয়ে যুক্ত করুন</string>
+    <string name="connecting_please_wait">সংযোগ হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...</string>
+    <string name="wa_already_connected">আপনার WhatsApp আগে থেকেই সংযুক্ত আছে!</string>
+    <string name="qr_instructions">WhatsApp খুলুন → Settings → Linked Devices → Link a Device → এই QR কোড স্ক্যান করুন</string>
+    <string name="phone_number_hint">কান্ট্রি কোডসহ ফোন নাম্বার (যেমন 8801712345678)</string>
+    <string name="send_pairing_code">পেয়ারিং কোড পান</string>
+    <string name="pairing_instructions">WhatsApp নোটিফিকেশনে ট্যাপ করে Link Device / Approve চাপুন। নোটিফিকেশন না এলে? WhatsApp → Settings → Linked Devices → Link with phone number → এই কোড দিন।</string>
+    <string name="link_request_failed">লিংক অনুরোধ পাঠানো যায়নি।</string>
+    <string name="link_request_reasons">সম্ভাব্য কারণ: নাম্বারে WhatsApp নেই, নাম্বারের ফরম্যাট ভুল, অথবা সার্ভারের সাময়িক সমস্যা।</string>
+    <string name="wa_connected_ready">WhatsApp সংযুক্ত — নাম্বার চেক করার জন্য প্রস্তুত</string>
+    <string name="wa_logged_out_reconnect">WhatsApp লগআউট হয়েছে। অনুগ্রহ করে আবার সংযুক্ত করুন।</string>
+    <string name="wa_disconnected_retry">সংযোগ বিচ্ছিন্ন হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।</string>
+    <string name="disconnect">বিচ্ছিন্ন করুন</string>
+    <string name="disconnect_confirm">আপনি কি নিশ্চিতভাবে WhatsApp সংযোগ বিচ্ছিন্ন করতে চান?</string>
+    <string name="wa_connection_closed">আপনার WhatsApp সংযোগ বন্ধ করা হয়েছে।</string>
+    <string name="wait_admin_connect_wa">অনুগ্রহ করে অ্যাডমিন WhatsApp সংযুক্ত করা পর্যন্ত অপেক্ষা করুন।</string>
+    <string name="expires_in_seconds">মেয়াদ শেষ হবে %d সেকেন্ডে</string>
+    <string name="expires_in_mm_ss">মেয়াদ শেষ হবে %s</string>
+    <string name="err_phone_too_short">কান্ট্রি কোডসহ সঠিক ফোন নাম্বার দিন (কমপক্ষে ৭ অংক)।</string>
+
+    <!-- Check Numbers -->
+    <string name="enter_numbers_hint">ফোন নাম্বার লিখুন বা পেস্ট করুন (প্রতি লাইনে একটি, অথবা স্পেস/কমা দিয়ে আলাদা)</string>
+    <string name="country_code_instruction">অবশ্যই কান্ট্রি কোড দিন (যেমন BD 880, IN 91, US 1)</string>
+    <string name="upload_file">ফাইল আপলোড</string>
+    <string name="start_check">চেক শুরু করুন</string>
+    <string name="downloading_file">ফাইল ডাউনলোড হচ্ছে...</string>
+    <string name="found_numbers_in_file">ফাইলে %dটি নাম্বার পাওয়া গেছে।</string>
+    <string name="no_numbers_in_file">ফাইলে কোনো নাম্বার পাওয়া যায়নি।</string>
+    <string name="invalid_file_type">অনুগ্রহ করে .txt, .xlsx, .xls, বা .csv ফাইল দিন।</string>
+    <string name="file_processing_error">ফাইলটি প্রক্রিয়া করতে সমস্যা হয়েছে।</string>
+    <string name="no_valid_number_found">সঠিক কোনো নাম্বার পাওয়া যায়নি। কান্ট্রি কোডসহ দিন (যেমন 8801XXXXXXXXX)</string>
+    <string name="wa_not_connected">WhatsApp সংযুক্ত নয়!</string>
+    <string name="user_wa_not_connected">আপনার WhatsApp সংযুক্ত নয়! প্রত্যেক ইউজারকে নিজের WhatsApp অ্যাকাউন্ট সংযুক্ত করতে হবে।</string>
+    <string name="checking_in_progress">চেকিং চলছে...</string>
+    <string name="label_found">পাওয়া গেছে</string>
+    <string name="label_not_found">পাওয়া যায়নি</string>
+    <string name="label_error">ত্রুটি</string>
+    <string name="label_progress">অগ্রগতি</string>
+    <string name="final_check_results">চূড়ান্ত চেক ফলাফল</string>
+    <string name="has_whatsapp">WhatsApp আছে</string>
+    <string name="no_whatsapp">WhatsApp নেই</string>
+    <string name="total_checked">মোট চেক হয়েছে</string>
+    <string name="copy_all">সব কপি</string>
+    <string name="share">শেয়ার</string>
+    <string name="download_txt">.txt ডাউনলোড</string>
+    <string name="added_to_queue">%dটি নাম্বার কিউতে যোগ হয়েছে। চলমান চেক শেষে শুরু হবে।</string>
+    <string name="starting_from_queue">কিউ থেকে পরবর্তী %dটি নাম্বার শুরু হচ্ছে...</string>
+    <string name="daily_limit_over">আপনার আজকের দৈনিক লিমিট শেষ!</string>
+    <string name="close_to_daily_limit">দৈনিক লিমিটের কাছাকাছি! এখন %dটি নাম্বার চেক হবে।</string>
+    <string name="file_saved_downloads">Downloads ফোল্ডারে %s সেভ হয়েছে</string>
+    <string name="no_items_in_list">এই তালিকায় কোনো নাম্বার নেই।</string>
+
+    <!-- My Limit -->
+    <string name="your_daily_limit_status">আপনার দৈনিক লিমিটের অবস্থা</string>
+    <string name="todays_limit">আজকের লিমিট</string>
+    <string name="checked">চেক হয়েছে</string>
+    <string name="remaining">বাকি আছে</string>
+    <string name="limit_resets_midnight">প্রতিদিন রাত ১২টায় লিমিট রিসেট হয়।</string>
+    <string name="daily_limit_exhausted">দৈনিক লিমিট শেষ! লিমিট বাড়াতে অ্যাডমিনের সাথে যোগাযোগ করুন।</string>
+    <string name="unlimited">সীমাহীন</string>
+    <string name="fast_admin">⚡ Fast Admin</string>
+    <string name="second_admin">🔰 Second Admin</string>
+
+    <!-- Download Results -->
+    <string name="last_check_time">শেষ চেকের সময়: %s</string>
+    <string name="no_check_results_yet">এখনো কোনো চেক ফলাফল নেই। প্রথমে কিছু নাম্বার চেক করুন।</string>
+    <string name="save_has_wa">WhatsApp আছে সেভ (.txt)</string>
+    <string name="save_no_wa">WhatsApp নেই সেভ (.txt)</string>
+    <string name="share_has_wa">WhatsApp আছে শেয়ার</string>
+    <string name="share_no_wa">WhatsApp নেই শেয়ার</string>
+
+    <!-- How to Use -->
+    <string name="how_step_1_title">ধাপ ১: WhatsApp যুক্ত করুন</string>
+    <string name="how_step_1_body">WhatsApp যুক্ত করুন-এ যান। QR কোড (WhatsApp → Settings → Linked Devices → Link a Device থেকে স্ক্যান) অথবা ফোন নাম্বার পেয়ারিং (কান্ট্রি কোডসহ নাম্বার দিন এবং XXXX-XXXX কোড WhatsApp-এ লিখুন) বেছে নিন।</string>
+    <string name="how_step_2_title">ধাপ ২: ফোন নাম্বার চেক করুন</string>
+    <string name="how_step_2_body">একটি নাম্বার (যেমন 8801712345678), একাধিক নাম্বার (প্রতি লাইনে একটি), অথবা .txt, .csv, .xlsx বা .xls ফাইল আপলোড করে চেক করতে পারেন।</string>
+    <string name="how_country_code_title">কান্ট্রি কোড আবশ্যক</string>
+    <string name="how_country_code_body">+ বা 00 ছাড়া অবশ্যই কান্ট্রি কোড দিন: বাংলাদেশ (BD) 880, ভারত (IN) 91, আমেরিকা (US) 1।</string>
+    <string name="how_limit_files_title">আমার লিমিট ও সব নাম্বার ফাইল</string>
+    <string name="how_limit_files_body">আজকের বাকি চেক দেখতে ও প্রিমিয়ামের জন্য অ্যাডমিনের সাথে যোগাযোগ করতে আমার লিমিট দেখুন। তৈরি নাম্বার তালিকার জন্য সব নাম্বার ফাইল ব্যবহার করুন।</string>
+
+    <!-- All Number File -->
+    <string name="get_numbers_official_channel">আমাদের অফিসিয়াল চ্যানেল থেকে নাম্বার লিস্ট নিন</string>
+    <string name="open_telegram_channel">অফিসিয়াল চ্যানেল খুলুন</string>
+
+    <!-- Inbox & Notifications -->
+    <string name="inbox_empty">আপনার ইনবক্স খালি।</string>
+    <string name="message_from_admin">📩 অ্যাডমিনের বার্তা</string>
+    <string name="premium_granted_msg">অভিনন্দন! প্রিমিয়াম অ্যাক্সেস দেওয়া হয়েছে! মেয়াদ: %s | শেষ তারিখ: %s | দৈনিক লিমিট: %d</string>
+    <string name="premium_removed_msg">একজন অ্যাডমিন আপনার প্রিমিয়াম অ্যাক্সেস সরিয়ে দিয়েছেন।</string>
+    <string name="premium_expired_user_msg">আপনার প্রিমিয়াম অ্যাক্সেসের মেয়াদ শেষ হয়েছে!</string>
+    <string name="premium_expired_admin_msg">প্রিমিয়াম মেয়াদ শেষ! ID: %s | ইউজারনেম: %s | ইমেইল: %s | মেয়াদ: %s | দৈনিক লিমিট: %d</string>
+    <string name="scheduled_broadcast_done_msg">নির্ধারিত ব্রডকাস্ট সম্পন্ন! পাঠানো হয়েছে: %d, ব্যর্থ: %d</string>
+    <string name="daily_report_title">দৈনিক রিপোর্ট</string>
+    <string name="system_notification">সিস্টেম নোটিফিকেশন</string>
+    <string name="play_audio">অডিও চালান</string>
+    <string name="pause_audio">অডিও থামান</string>
+    <string name="play_video">ভিডিও চালান</string>
+    <string name="new_inbox_notification">ইনবক্সে নতুন বার্তা এসেছে</string>
+    <string name="notif_channel_name">WA Checker সতর্কবার্তা</string>
+    <string name="notif_channel_desc">WhatsApp চেক, ইনবক্স বার্তা এবং সিস্টেম সতর্কবার্তার নোটিফিকেশন</string>
+
+    <!-- Admin Drawer -->
+    <string name="admin_panel">অ্যাডমিন প্যানেল</string>
+    <string name="open_admin_menu">অ্যাডমিন মেনু খুলুন</string>
+    <string name="nav_dashboard">🏠 ড্যাশবোর্ড</string>
+    <string name="nav_all_users">👥 সব ইউজার</string>
+    <string name="nav_statistics">📊 পরিসংখ্যান</string>
+    <string name="nav_export_users">📤 ইউজার এক্সপোর্ট</string>
+    <string name="nav_ban_tools">🔐 ব্যান টুলস</string>
+    <string name="nav_ban_user">🚫 ইউজার ব্যান</string>
+    <string name="nav_unban_user">🔓 ইউজার আনব্যান</string>
+    <string name="nav_banned_list">🚫 ব্যান তালিকা</string>
+    <string name="nav_broadcast_group">📢 ব্রডকাস্ট</string>
+    <string name="nav_broadcast">📢 ব্রডকাস্ট</string>
+    <string name="nav_scheduled_broadcast">📣 নির্ধারিত ব্রডকাস্ট</string>
+    <string name="nav_user_tools">👤 ইউজার টুলস</string>
+    <string name="nav_user_search">🔍 ইউজার অনুসন্ধান</string>
+    <string name="nav_message_to_user">💬 ইউজারকে বার্তা</string>
+    <string name="nav_user_detail">🔍 ইউজার বিস্তারিত</string>
+    <string name="nav_full_user_info">👁 পূর্ণ ইউজার তথ্য</string>
+    <string name="nav_check_history">📊 চেক ইতিহাস</string>
+    <string name="nav_top_users">🏆 সেরা ইউজার</string>
+    <string name="nav_app_settings">⚙️ অ্যাপ সেটিংস</string>
+    <string name="nav_delay_set">⏱ ডিলে সেট</string>
+    <string name="nav_check_limit_set">🔢 চেক লিমিট সেট</string>
+    <string name="nav_welcome_msg_set">💬 স্বাগত বার্তা সেট</string>
+    <string name="nav_pin_msg">📌 পিন বার্তা</string>
+    <string name="nav_daily_report_set">📈 দৈনিক রিপোর্ট সেট</string>
+    <string name="nav_user_wa_mode">🔗 ইউজার WA মোড</string>
+    <string name="nav_app_on_off">🤖 অ্যাপ অন/অফ</string>
+    <string name="nav_admin_management">👑 অ্যাডমিন ব্যবস্থাপনা</string>
+    <string name="nav_add_admin">➕ অ্যাডমিন যোগ</string>
+    <string name="nav_remove_admin">➖ অ্যাডমিন বাদ</string>
+    <string name="nav_admin_list">অ্যাডমিন তালিকা</string>
+    <string name="nav_premium_users">⭐ প্রিমিয়াম ইউজার</string>
+    <string name="nav_add_premium">➕ প্রিমিয়াম যোগ</string>
+    <string name="nav_remove_premium">➖ প্রিমিয়াম বাদ</string>
+    <string name="nav_premium_list">📋 প্রিমিয়াম তালিকা</string>
+    <string name="nav_admin_guide">📋 অ্যাডমিন গাইড</string>
+
+    <!-- Admin Details -->
+    <string name="total_users">মোট ইউজার</string>
+    <string name="active">সক্রিয়</string>
+    <string name="banned">ব্যানকৃত</string>
+    <string name="status_on">অবস্থা: 🟢 চালু</string>
+    <string name="status_maintenance">অবস্থা: 🔴 মেইনটেন্যান্স</string>
+    <string name="there_are_no_users">কোনো ইউজার নেই।</string>
+    <string name="status_active_badge">✅ সক্রিয়</string>
+    <string name="status_banned_badge">🚫 ব্যান</string>
+    <string name="active_users">সক্রিয় ইউজার</string>
+    <string name="joined_today">আজ যোগ দিয়েছে</string>
+    <string name="total_checks_today">আজকের মোট চেক</string>
+    <string name="app_mode">অ্যাপ মোড</string>
+    <string name="mode_on">চালু</string>
+    <string name="mode_maintenance">মেইনটেন্যান্স</string>
+    <string name="export_complete">ইউজার এক্সপোর্ট সম্পন্ন! মোট: %d ইউজার</string>
+    <string name="exporting_users">ইউজার এক্সপোর্ট হচ্ছে (.xlsx)...</string>
+    <string name="admins_cannot_be_banned">অ্যাডমিনদের ব্যান করা যায় না।</string>
+    <string name="user_not_found">ইউজার পাওয়া যায়নি।</string>
+    <string name="user_has_been_banned">%s (%s)-কে ব্যান করা হয়েছে।</string>
+    <string name="user_has_been_unbanned">%s (%s)-কে আনব্যান করা হয়েছে।</string>
+    <string name="no_banned_users">কোনো ব্যানকৃত ইউজার নেই।</string>
+    <string name="ban_confirm">আপনি কি নিশ্চিতভাবে এই ইউজারকে ব্যান করতে চান?</string>
+    <string name="broadcast_starting">ব্রডকাস্ট শুরু হচ্ছে...</string>
+    <string name="broadcast_done">ব্রডকাস্ট সম্পন্ন! পাঠানো হয়েছে: %d, ব্যর্থ: %d</string>
+    <string name="broadcast_confirm">সব সক্রিয় ইউজারকে এই ব্রডকাস্ট পাঠাবেন?</string>
+    <string name="attach_media">মিডিয়া যুক্ত করুন (ছবি/ভিডিও/অডিও/GIF)</string>
+    <string name="remove_media">মিডিয়া সরান</string>
+    <string name="message_text">বার্তার লেখা</string>
+    <string name="schedule_time_hint">YYYY-MM-DD HH:MM</string>
+    <string name="pick_date_time">তারিখ ও সময় বাছাই করুন</string>
+    <string name="time_must_be_future">সময়টি অবশ্যই ভবিষ্যতের হতে হবে!</string>
+    <string name="time_format_invalid">সময়ের ফরম্যাট সঠিক নয়!</string>
+    <string name="scheduled_broadcast_created">নির্ধারিত ব্রডকাস্ট তৈরি হয়েছে!</string>
+    <string name="pending_scheduled_broadcasts">অপেক্ষমাণ নির্ধারিত ব্রডকাস্ট</string>
+    <string name="search_query_hint">User ID, ইউজারনেম বা ইমেইল লিখুন</string>
+    <string name="no_users_matching">\'%s\'-এর সাথে মিলে এমন কোনো ইউজার পাওয়া যায়নি</string>
+    <string name="message_sent_to_user">ইউজার %s-কে বার্তা পাঠানো হয়েছে।</string>
+    <string name="joined_label">যোগদান</string>
+    <string name="admin_label">অ্যাডমিন</string>
+    <string name="total_checks_label">মোট চেক</string>
+    <string name="todays_checks_label">আজকের চেক</string>
+    <string name="recent_5_checks">শেষ ৫টি চেক</string>
+    <string name="premium_status_label">প্রিমিয়াম অবস্থা</string>
+    <string name="expired">মেয়াদোত্তীর্ণ</string>
+    <string name="no_premium">প্রিমিয়াম নেই</string>
+    <string name="no_check_history">কোনো চেক ইতিহাস নেই।</string>
+    <string name="no_check_yet">এখনো কোনো চেক হয়নি।</string>
+    <string name="current_value">বর্তমান: %s</string>
+    <string name="delay_hint">ডিলে সেকেন্ডে (০.৫ – ৩০)</string>
+    <string name="delay_out_of_range">ডিলে অবশ্যই ০.৫ থেকে ৩০ সেকেন্ডের মধ্যে হতে হবে।</string>
+    <string name="delay_set_to">ডিলে সেট হয়েছে: %s সেকেন্ড</string>
+    <string name="limit_hint">দৈনিক লিমিট (০ = ডিফল্ট ১০০)</string>
+    <string name="limit_must_be_non_negative">লিমিট অবশ্যই ০ বা তার বেশি হতে হবে।</string>
+    <string name="limit_set_to">চেক লিমিট সেট হয়েছে: %s</string>
+    <string name="welcome_message_hint">স্বাগত বার্তা লিখুন</string>
+    <string name="pin_message_hint">পিন বার্তা লিখুন</string>
+    <string name="daily_report_hour_hint">ঘণ্টা (০–২৩)</string>
+    <string name="daily_report_enabled_msg">দৈনিক রিপোর্ট চালু হয়েছে! প্রতিদিন %d:00-এ পাঠানো হবে।</string>
+    <string name="daily_report_disabled_msg">দৈনিক রিপোর্ট বন্ধ করা হয়েছে।</string>
+    <string name="user_wa_mode_on_desc">প্রত্যেক ইউজার নিজের WhatsApp অ্যাকাউন্ট সংযুক্ত করে আলাদাভাবে নাম্বার চেক করবে।</string>
+    <string name="user_wa_mode_off_desc">সব ইউজার অ্যাডমিনের পরিচালিত একটি শেয়ার্ড WhatsApp সংযোগ ব্যবহার করবে।</string>
+    <string name="maintenance_on_msg">মেইনটেন্যান্স মোড চালু আছে। সাধারণ ইউজাররা অ্যাপ ব্যবহার করতে পারবে না।</string>
+    <string name="maintenance_off_msg">অ্যাপটি স্বাভাবিকভাবে চলছে।</string>
+    <string name="user_now_admin">%s (%s) এখন একজন অ্যাডমিন।</string>
+    <string name="cannot_remove_root_admin">এই অ্যাডমিনকে সরানো যাবে না (root admin)।</string>
+    <string name="user_not_an_admin">এই ইউজার অ্যাডমিন নন।</string>
+    <string name="user_removed_as_admin">%s (%s)-কে অ্যাডমিন থেকে সরানো হয়েছে।</string>
+    <string name="remove_admin_confirm">আপনি কি নিশ্চিতভাবে এই অ্যাডমিনকে সরাতে চান?</string>
+    <string name="total_premium_users">মোট প্রিমিয়াম ইউজার</string>
+    <string name="currently_active">বর্তমানে সক্রিয়</string>
+    <string name="duration_hint">মেয়াদ (যেমন 1m, 30d, 1m 15d, 2h 30s, 30)</string>
+    <string name="enter_valid_duration">সঠিক মেয়াদ লিখুন।</string>
+    <string name="enter_valid_limit">সঠিক লিমিট লিখুন (যেমন 500)।</string>
+    <string name="premium_access_granted_title">⭐ প্রিমিয়াম অ্যাক্সেস দেওয়া হয়েছে!</string>
+    <string name="premium_access_removed">প্রিমিয়াম অ্যাক্সেস সরানো হয়েছে।</string>
+    <string name="premium_user_not_found">প্রিমিয়াম ইউজার পাওয়া যায়নি।</string>
+    <string name="no_premium_users">কোনো প্রিমিয়াম ইউজার নেই।</string>
+    <string name="remove_premium_confirm">আপনি কি নিশ্চিতভাবে এই ইউজারের প্রিমিয়াম অ্যাক্সেস সরাতে চান?</string>
+    <string name="step_n_of_3">ধাপ %d / ৩</string>
+</resources>

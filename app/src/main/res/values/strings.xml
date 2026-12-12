@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WA Checker</string>
+
+    <!-- Common -->
+    <string name="cancel">Cancel</string>
+    <string name="confirm">Confirm</string>
+    <string name="ok">OK</string>
+    <string name="save">Save</string>
+    <string name="clear">Clear</string>
+    <string name="copy">Copy</string>
+    <string name="copied">Copied to clipboard</string>
+    <string name="retry">Retry</string>
+    <string name="loading">Loading...</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="close">Close</string>
+    <string name="back">Back</string>
+    <string name="delete">Delete</string>
+    <string name="submit">Submit</string>
+    <string name="next">Next</string>
+    <string name="settings">Settings</string>
+    <string name="language">Language</string>
+    <string name="theme_mode">Theme</string>
+    <string name="theme_system">System Default</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="english">English</string>
+    <string name="bengali">বাংলা (Bengali)</string>
+    <string name="network_error">Network error. Please check your connection and try again.</string>
+
+    <!-- Auth: Register & Login -->
+    <string name="create_account">Create Account</string>
+    <string name="username">Username</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="confirm_password">Confirm Password</string>
+    <string name="already_have_account_login">Already have an account? Login</string>
+    <string name="username_or_email">Username or Email</string>
+    <string name="login">Login</string>
+    <string name="create_new_account">Create a new account</string>
+    <string name="incorrect_login">Incorrect username/email or password.</string>
+    <string name="err_username_invalid">Username must be 3 to 20 characters using English letters, numbers, and _ only.</string>
+    <string name="err_username_taken">This username is already taken.</string>
+    <string name="err_email_invalid">Please enter a valid email address.</string>
+    <string name="err_email_taken">This email is already registered.</string>
+    <string name="err_password_short">Password must be at least 8 characters.</string>
+    <string name="err_password_mismatch">Passwords do not match.</string>
+    <string name="logout">Logout</string>
+    <string name="logout_confirm">Are you sure you want to logout?</string>
+    <string name="show_password">Show password</string>
+    <string name="hide_password">Hide password</string>
+
+    <!-- Home & User Panel -->
+    <string name="default_welcome">Welcome to WA Checker! Check which phone numbers have WhatsApp. First connect WhatsApp using the button below.</string>
+    <string name="pin_message_title">📌 Pin Message</string>
+    <string name="premium_member_banner">⭐ You are a Premium Member!</string>
+    <string name="premium_member_title">⭐ Premium Member</string>
+    <string name="daily_limit">Daily Limit</string>
+    <string name="expires_on">Expires: %s</string>
+    <string name="user_id_label">User ID</string>
+    <string name="wa_status_label">WhatsApp Status</string>
+    <string name="wa_connected">Connected</string>
+    <string name="wa_disconnected">Disconnected</string>
+    <string name="wa_connecting">Connecting</string>
+
+    <string name="btn_connect_wa">🔗 Connect WhatsApp</string>
+    <string name="btn_check_numbers">🔍 Check Numbers</string>
+    <string name="btn_my_limit">📊 My Limit</string>
+    <string name="btn_download_results">📥 Download Results</string>
+    <string name="btn_how_to_use">📖 How to Use</string>
+    <string name="btn_all_number_file">📁 All Number File</string>
+    <string name="btn_inbox">📩 Inbox</string>
+
+    <!-- Ban & Maintenance -->
+    <string name="msg_banned">You are banned from using this app.</string>
+    <string name="msg_maintenance">The app is under maintenance. Please try again later.</string>
+
+    <!-- Connect WhatsApp -->
+    <string name="connect_qr">📷 Connect with QR code</string>
+    <string name="connect_phone">🔑 Connect with phone number</string>
+    <string name="connecting_please_wait">Connecting, please wait...</string>
+    <string name="wa_already_connected">Your WhatsApp is already connected!</string>
+    <string name="qr_instructions">Open WhatsApp → Settings → Linked Devices → Link a Device → Scan this QR code</string>
+    <string name="phone_number_hint">Phone number with country code (e.g. 8801712345678)</string>
+    <string name="send_pairing_code">Get Pairing Code</string>
+    <string name="pairing_instructions">Tap the WhatsApp notification and press Link Device / Approve. No notification? WhatsApp → Settings → Linked Devices → Link with phone number → enter this code.</string>
+    <string name="link_request_failed">Link request could not be sent.</string>
+    <string name="link_request_reasons">Possible reasons: The number is not on WhatsApp, the number format is wrong, or there is a temporary server issue.</string>
+    <string name="wa_connected_ready">WhatsApp Connected — Ready to check numbers</string>
+    <string name="wa_logged_out_reconnect">WhatsApp logged out. Please reconnect.</string>
+    <string name="wa_disconnected_retry">Disconnected. Please try again.</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="disconnect_confirm">Are you sure you want to disconnect WhatsApp?</string>
+    <string name="wa_connection_closed">Your WhatsApp connection is closed.</string>
+    <string name="wait_admin_connect_wa">Please wait for the admin to connect WhatsApp.</string>
+    <string name="expires_in_seconds">Expires in %d s</string>
+    <string name="expires_in_mm_ss">Expires in %s</string>
+    <string name="err_phone_too_short">Enter a valid phone number with country code (at least 7 digits).</string>
+
+    <!-- Check Numbers -->
+    <string name="enter_numbers_hint">Enter or paste phone numbers (one per line, or separated by space/comma)</string>
+    <string name="country_code_instruction">Always include country code (e.g., BD 880, IN 91, US 1)</string>
+    <string name="upload_file">Upload File</string>
+    <string name="start_check">Start Check</string>
+    <string name="downloading_file">Downloading file...</string>
+    <string name="found_numbers_in_file">Found %d numbers in the file.</string>
+    <string name="no_numbers_in_file">No numbers found in the file.</string>
+    <string name="invalid_file_type">Please send a .txt, .xlsx, .xls, or .csv file.</string>
+    <string name="file_processing_error">There was a problem processing the file.</string>
+    <string name="no_valid_number_found">No valid number found. Include country code (e.g. 8801XXXXXXXXX)</string>
+    <string name="wa_not_connected">WhatsApp is not connected!</string>
+    <string name="user_wa_not_connected">Your WhatsApp is not connected! Each user must connect their own WhatsApp account.</string>
+    <string name="checking_in_progress">Checking in progress...</string>
+    <string name="label_found">Found</string>
+    <string name="label_not_found">Not Found</string>
+    <string name="label_error">Error</string>
+    <string name="label_progress">Progress</string>
+    <string name="final_check_results">Final Check Results</string>
+    <string name="has_whatsapp">Has WhatsApp</string>
+    <string name="no_whatsapp">No WhatsApp</string>
+    <string name="total_checked">Total Checked</string>
+    <string name="copy_all">Copy All</string>
+    <string name="share">Share</string>
+    <string name="download_txt">Download .txt</string>
+    <string name="added_to_queue">%d numbers added to queue. Will start after current check finishes.</string>
+    <string name="starting_from_queue">Starting next %d numbers from queue...</string>
+    <string name="daily_limit_over">Your daily limit is over!</string>
+    <string name="close_to_daily_limit">Close to the daily limit! %d numbers will be checked now.</string>
+    <string name="file_saved_downloads">Saved %s to Downloads</string>
+    <string name="no_items_in_list">No numbers in this list.</string>
+
+    <!-- My Limit -->
+    <string name="your_daily_limit_status">Your Daily Limit Status</string>
+    <string name="todays_limit">Today\'s limit</string>
+    <string name="checked">Checked</string>
+    <string name="remaining">Remaining</string>
+    <string name="limit_resets_midnight">Limit resets at midnight every day.</string>
+    <string name="daily_limit_exhausted">Daily Limit Exhausted! Contact admin to increase your limit.</string>
+    <string name="unlimited">Unlimited</string>
+    <string name="fast_admin">⚡ Fast Admin</string>
+    <string name="second_admin">🔰 Second Admin</string>
+
+    <!-- Download Results -->
+    <string name="last_check_time">Last Check Time: %s</string>
+    <string name="no_check_results_yet">No check results yet. Please check some numbers first.</string>
+    <string name="save_has_wa">Save Has WhatsApp (.txt)</string>
+    <string name="save_no_wa">Save No WhatsApp (.txt)</string>
+    <string name="share_has_wa">Share Has WhatsApp</string>
+    <string name="share_no_wa">Share No WhatsApp</string>
+
+    <!-- How to Use -->
+    <string name="how_step_1_title">Step 1: Connect WhatsApp</string>
+    <string name="how_step_1_body">Go to Connect WhatsApp. Choose either QR Code (scan from WhatsApp → Settings → Linked Devices → Link a Device) or Phone Number Pairing (enter your number with country code and enter the XXXX-XXXX code in WhatsApp).</string>
+    <string name="how_step_2_title">Step 2: Check Phone Numbers</string>
+    <string name="how_step_2_body">You can check a single number (e.g., 8801712345678), multiple numbers (one per line), or upload a .txt, .csv, .xlsx, or .xls file.</string>
+    <string name="how_country_code_title">Country Codes Required</string>
+    <string name="how_country_code_body">Always include the country code without + or 00: Bangladesh (BD) 880, India (IN) 91, USA (US) 1.</string>
+    <string name="how_limit_files_title">My Limit &amp; All Number File</string>
+    <string name="how_limit_files_body">Check My Limit to see your remaining daily checks and contact an admin for Premium. Use All Number File to get ready-made number lists from our official channel.</string>
+
+    <!-- All Number File -->
+    <string name="get_numbers_official_channel">Get number lists from our official channel</string>
+    <string name="open_telegram_channel">Open Official Channel</string>
+
+    <!-- Inbox & Notifications -->
+    <string name="inbox_empty">Your inbox is empty.</string>
+    <string name="message_from_admin">📩 Message from Admin</string>
+    <string name="premium_granted_msg">Congratulations! Premium access granted! Duration: %s | Expires: %s | Daily Limit: %d</string>
+    <string name="premium_removed_msg">Your Premium access was removed by an admin.</string>
+    <string name="premium_expired_user_msg">Your Premium access has expired!</string>
+    <string name="premium_expired_admin_msg">Premium Expired! ID: %s | Username: %s | Email: %s | Duration: %s | Daily Limit: %d</string>
+    <string name="scheduled_broadcast_done_msg">Scheduled broadcast complete! Sent: %d, Failed: %d</string>
+    <string name="daily_report_title">Daily Report</string>
+    <string name="system_notification">System Notification</string>
+    <string name="play_audio">Play Audio</string>
+    <string name="pause_audio">Pause Audio</string>
+    <string name="play_video">Play Video</string>
+    <string name="new_inbox_notification">New message in Inbox</string>
+    <string name="notif_channel_name">WA Checker Alerts</string>
+    <string name="notif_channel_desc">Notifications for WhatsApp checks, inbox messages, and system alerts</string>
+
+    <!-- Admin Drawer -->
+    <string name="admin_panel">Admin Panel</string>
+    <string name="open_admin_menu">Open Admin Menu</string>
+    <string name="nav_dashboard">🏠 Dashboard</string>
+    <string name="nav_all_users">👥 All Users</string>
+    <string name="nav_statistics">📊 Statistics</string>
+    <string name="nav_export_users">📤 Export Users</string>
+    <string name="nav_ban_tools">🔐 Ban Tools</string>
+    <string name="nav_ban_user">🚫 Ban User</string>
+    <string name="nav_unban_user">🔓 Unban User</string>
+    <string name="nav_banned_list">🚫 Banned List</string>
+    <string name="nav_broadcast_group">📢 Broadcast</string>
+    <string name="nav_broadcast">📢 Broadcast</string>
+    <string name="nav_scheduled_broadcast">📣 Scheduled Broadcast</string>
+    <string name="nav_user_tools">👤 User Tools</string>
+    <string name="nav_user_search">🔍 User Search</string>
+    <string name="nav_message_to_user">💬 Message to User</string>
+    <string name="nav_user_detail">🔍 User Detail</string>
+    <string name="nav_full_user_info">👁 Full User Info</string>
+    <string name="nav_check_history">📊 Check History</string>
+    <string name="nav_top_users">🏆 Top Users</string>
+    <string name="nav_app_settings">⚙️ App Settings</string>
+    <string name="nav_delay_set">⏱ Delay Set</string>
+    <string name="nav_check_limit_set">🔢 Check Limit Set</string>
+    <string name="nav_welcome_msg_set">💬 Welcome Message Set</string>
+    <string name="nav_pin_msg">📌 Pin Message</string>
+    <string name="nav_daily_report_set">📈 Daily Report Set</string>
+    <string name="nav_user_wa_mode">🔗 User WA Mode</string>
+    <string name="nav_app_on_off">🤖 App On/Off</string>
+    <string name="nav_admin_management">👑 Admin Management</string>
+    <string name="nav_add_admin">➕ Add Admin</string>
+    <string name="nav_remove_admin">➖ Remove Admin</string>
+    <string name="nav_admin_list">Admin List</string>
+    <string name="nav_premium_users">⭐ Premium Users</string>
+    <string name="nav_add_premium">➕ Add Premium</string>
+    <string name="nav_remove_premium">➖ Remove Premium</string>
+    <string name="nav_premium_list">📋 Premium List</string>
+    <string name="nav_admin_guide">📋 Admin Guide</string>
+
+    <!-- Admin Details -->
+    <string name="total_users">Total Users</string>
+    <string name="active">Active</string>
+    <string name="banned">Banned</string>
+    <string name="status_on">Status: 🟢 On</string>
+    <string name="status_maintenance">Status: 🔴 Maintenance</string>
+    <string name="there_are_no_users">There are no users.</string>
+    <string name="status_active_badge">✅ Active</string>
+    <string name="status_banned_badge">🚫 Banned</string>
+    <string name="active_users">Active Users</string>
+    <string name="joined_today">Joined Today</string>
+    <string name="total_checks_today">Total Checks Today</string>
+    <string name="app_mode">App Mode</string>
+    <string name="mode_on">On</string>
+    <string name="mode_maintenance">Maintenance</string>
+    <string name="export_complete">User export complete! Total: %d users</string>
+    <string name="exporting_users">Exporting users (.xlsx)...</string>
+    <string name="admins_cannot_be_banned">Admins cannot be banned.</string>
+    <string name="user_not_found">User not found.</string>
+    <string name="user_has_been_banned">%s (%s) has been banned.</string>
+    <string name="user_has_been_unbanned">%s (%s) has been unbanned.</string>
+    <string name="no_banned_users">There are no banned users.</string>
+    <string name="ban_confirm">Are you sure you want to ban this user?</string>
+    <string name="broadcast_starting">Broadcast is starting...</string>
+    <string name="broadcast_done">Broadcast done! Sent: %d, Failed: %d</string>
+    <string name="broadcast_confirm">Send this broadcast to all active users?</string>
+    <string name="attach_media">Attach Media (Image/Video/Audio/GIF)</string>
+    <string name="remove_media">Remove Media</string>
+    <string name="message_text">Message Text</string>
+    <string name="schedule_time_hint">YYYY-MM-DD HH:MM</string>
+    <string name="pick_date_time">Pick Date &amp; Time</string>
+    <string name="time_must_be_future">The time must be in the future!</string>
+    <string name="time_format_invalid">The time format is invalid!</string>
+    <string name="scheduled_broadcast_created">Scheduled Broadcast Created!</string>
+    <string name="pending_scheduled_broadcasts">Pending Scheduled Broadcasts</string>
+    <string name="search_query_hint">Enter User ID, username, or email</string>
+    <string name="no_users_matching">No users were found matching \'%s\'</string>
+    <string name="message_sent_to_user">Message sent to user %s.</string>
+    <string name="joined_label">Joined</string>
+    <string name="admin_label">Admin</string>
+    <string name="total_checks_label">Total Checks</string>
+    <string name="todays_checks_label">Today\'s Checks</string>
+    <string name="recent_5_checks">Last 5 Checks</string>
+    <string name="premium_status_label">Premium Status</string>
+    <string name="expired">Expired</string>
+    <string name="no_premium">No Premium</string>
+    <string name="no_check_history">No check history.</string>
+    <string name="no_check_yet">No check yet.</string>
+    <string name="current_value">Current: %s</string>
+    <string name="delay_hint">Delay in seconds (0.5 – 30)</string>
+    <string name="delay_out_of_range">Delay must be between 0.5 and 30 seconds.</string>
+    <string name="delay_set_to">Delay set to: %s seconds</string>
+    <string name="limit_hint">Daily limit (0 = default 100)</string>
+    <string name="limit_must_be_non_negative">Limit must be 0 or greater.</string>
+    <string name="limit_set_to">Check limit set to: %s</string>
+    <string name="welcome_message_hint">Enter welcome message</string>
+    <string name="pin_message_hint">Enter pin message</string>
+    <string name="daily_report_hour_hint">Hour (0–23)</string>
+    <string name="daily_report_enabled_msg">Daily report enabled! It will be sent every day at %d:00.</string>
+    <string name="daily_report_disabled_msg">Daily report disabled.</string>
+    <string name="user_wa_mode_on_desc">Each user will connect their own WhatsApp account and check numbers independently.</string>
+    <string name="user_wa_mode_off_desc">All users will share one WhatsApp connection managed by the admin.</string>
+    <string name="maintenance_on_msg">Maintenance mode is on. Normal users cannot use the app.</string>
+    <string name="maintenance_off_msg">The app is running normally.</string>
+    <string name="user_now_admin">%s (%s) is now an admin.</string>
+    <string name="cannot_remove_root_admin">This admin cannot be removed (root admin).</string>
+    <string name="user_not_an_admin">This user is not an admin.</string>
+    <string name="user_removed_as_admin">%s (%s) was removed as an admin.</string>
+    <string name="remove_admin_confirm">Are you sure you want to remove this admin?</string>
+    <string name="total_premium_users">Total Premium Users</string>
+    <string name="currently_active">Currently Active</string>
+    <string name="duration_hint">Duration (e.g., 1m, 30d, 1m 15d, 2h 30s, 30)</string>
+    <string name="enter_valid_duration">Enter a valid duration.</string>
+    <string name="enter_valid_limit">Enter a valid limit (e.g., 500).</string>
+    <string name="premium_access_granted_title">⭐ Premium Access Granted!</string>
+    <string name="premium_access_removed">Premium access has been removed.</string>
+    <string name="premium_user_not_found">Premium user not found.</string>
+    <string name="no_premium_users">No premium users.</string>
+    <string name="remove_premium_confirm">Are you sure you want to remove premium access for this user?</string>
+    <string name="step_n_of_3">Step %d of 3</string>
+</resources>

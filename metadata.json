@@ -1,0 +1,6 @@
+{
+  "name": "WA Checker",
+  "description": "Android app to check phone numbers for WhatsApp availability with user and admin panels.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

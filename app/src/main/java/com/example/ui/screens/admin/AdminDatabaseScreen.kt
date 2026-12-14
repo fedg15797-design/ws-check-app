@@ -30,6 +30,7 @@ import com.example.ui.components.ConfirmDialog
 import com.example.ui.components.ErrorBannerCard
 import com.example.ui.components.StatusPill
 import com.example.ui.components.StyledText
+import com.example.ui.screens.user.FirebaseDatabaseStatusCard
 import com.example.ui.theme.StatusDanger
 import com.example.ui.theme.StatusSuccess
 import com.example.ui.theme.WaGreen
@@ -45,6 +46,7 @@ fun AdminDatabaseScreen(
     onConnectNewDatabase: (ConnectCustomDatabaseRequest) -> Unit,
     onBackupDatabase: () -> Unit,
     onRestoreDatabase: (Uri) -> Unit,
+    onOpenFirebaseSync: () -> Unit,
     onOpenDrawer: () -> Unit,
     onBackToHome: () -> Unit
 ) {
@@ -304,6 +306,9 @@ fun AdminDatabaseScreen(
                         }
                     }
                 }
+
+                // Firebase Firestore Cloud Sync Card
+                FirebaseDatabaseStatusCard(onOpenCloudSync = onOpenFirebaseSync)
 
                 // Railway Setup Guide (.txt) Card
                 Card(shape = MaterialTheme.shapes.extraLarge) {

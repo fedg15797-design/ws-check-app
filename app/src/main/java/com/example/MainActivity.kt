@@ -275,6 +275,7 @@ private fun MainAuthenticatedShell(
             routeName.contains("AdminSupportChat") -> Route.AdminSupport
             routeName.contains("AdminSupport") -> Route.AdminSupport
             routeName.contains("Support") -> Route.Support
+            routeName.contains("FirebaseSync") -> Route.FirebaseSync
             routeName.contains("Settings") -> Route.Settings
             routeName.contains("AdminDashboard") -> Route.AdminDashboard
             routeName.contains("AdminAllUsers") -> Route.AdminAllUsers
@@ -378,7 +379,8 @@ private fun MainAuthenticatedShell(
                 DownloadResultsScreen(
                     state = state,
                     onBack = { navController.popBackStack() },
-                    onRefresh = { appViewModel.refreshLastResult() }
+                    onRefresh = { appViewModel.refreshLastResult() },
+                    onOpenCloudSync = { navigateTo(Route.FirebaseSync) }
                 )
             }
             composable<Route.HowToUse> {
@@ -404,12 +406,19 @@ private fun MainAuthenticatedShell(
                     onDownloadFile = { url, name -> appViewModel.downloadSupportTxtFile(url, name) }
                 )
             }
+            composable<Route.FirebaseSync> {
+                FirebaseCloudSyncScreen(
+                    appState = state,
+                    onBack = { navController.popBackStack() }
+                )
+            }
             composable<Route.Settings> {
                 SettingsScreen(
                     state = state,
                     onBack = { navController.popBackStack() },
                     onSetLanguage = { lang -> appViewModel.setLanguage(lang) },
                     onSetThemeMode = { mode -> appViewModel.setThemeMode(mode) },
+                    onOpenCloudSync = { navigateTo(Route.FirebaseSync) },
                     onLogout = { appViewModel.logout() }
                 )
             }
@@ -726,6 +735,7 @@ private fun MainAuthenticatedShell(
                     onConnectNewDatabase = { req -> adminViewModel.connectCustomDatabase(req) },
                     onBackupDatabase = { adminViewModel.backupDatabase() },
                     onRestoreDatabase = { uri -> adminViewModel.restoreDatabase(uri) },
+                    onOpenFirebaseSync = { navigateTo(Route.FirebaseSync) },
                     onOpenDrawer = openDrawer,
                     onBackToHome = { navigateTo(Route.Settings) }
                 )

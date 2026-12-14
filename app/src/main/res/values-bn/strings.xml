@@ -234,6 +234,14 @@
     <string name="app_mode">অ্যাপ মোড</string>
     <string name="mode_on">চালু</string>
     <string name="mode_maintenance">মেইনটেন্যান্স</string>
+    <string name="stats_report_title">📊 পরিসংখ্যান রিপোর্ট</string>
+    <string name="stats_live_badge">লাইভ</string>
+    <string name="stats_active_ratio">সক্রিয় ইউজার হার: %1$d%%</string>
+    <string name="stats_copy_message">মেসেজ কপি করুন</string>
+    <string name="stats_share_message">মেসেজ শেয়ার করুন</string>
+    <string name="stats_message_header">📊 WA Checker — লাইভ পরিসংখ্যান</string>
+    <string name="stats_message_footer">আপডেট: %s</string>
+    <string name="refresh">রিফ্রেশ</string>
     <string name="export_complete">ইউজার এক্সপোর্ট সম্পন্ন! মোট: %d ইউজার</string>
     <string name="exporting_users">ইউজার এক্সপোর্ট হচ্ছে (.xlsx)...</string>
     <string name="admins_cannot_be_banned">অ্যাডমিনদের ব্যান করা যায় না।</string>
@@ -376,4 +384,38 @@
     <string name="db_guide_share_btn">.txt শেয়ার করুন</string>
     <string name="db_guide_saved">Downloads-এ গাইড সেভ হয়েছে: %s</string>
     <string name="developer_credit">Developer Limon</string>
+
+    <!-- Firebase Cloud Database Sync -->
+    <string name="nav_firebase_sync">☁️ Firebase ক্লাউড</string>
+    <string name="firebase_cloud_title">Firebase ক্লাউড ডাটাবেজ</string>
+    <string name="firebase_connect_title">Firebase ক্লাউডে যুক্ত হোন</string>
+    <string name="firebase_connect_desc">রিয়েল-টাইম Firestore সিঙ্ক, অফলাইন ক্যাশ এবং একাধিক ডিভাইসে আপনার WhatsApp চেক রেজাল্ট ও নোট ব্যাকআপ রাখতে Google দিয়ে সাইন ইন করুন।</string>
+    <string name="firebase_google_signin_btn">Sign in with Google</string>
+    <string name="firebase_sign_out_btn">Google সংযোগ বিচ্ছিন্ন করুন</string>
+    <string name="firebase_connected_badge">লাইভ সিঙ্ক</string>
+    <string name="firebase_sync_profile_btn">প্রোফাইল সিঙ্ক করুন</string>
+    <string name="firebase_profile_synced">প্রোফাইল Firebase Firestore-এ সিঙ্ক হয়েছে।</string>
+    <string name="firebase_save_last_check_btn">সর্বশেষ চেক ক্লাউডে সেভ করুন</string>
+    <string name="firebase_backup_saved">চেক রেজাল্ট Firebase-এ সেভ হয়েছে!</string>
+    <string name="firebase_backup_updated">ব্যাকআপ আপডেট হয়েছে!</string>
+    <string name="firebase_note_saved">ক্লাউড নোট সেভ হয়েছে!</string>
+    <string name="firebase_tab_backups">চেক ব্যাকআপ</string>
+    <string name="firebase_tab_notes">ক্লাউড নোট</string>
+    <string name="firebase_no_backups">এখনো কোনো ক্লাউড চেক ব্যাকআপ নেই। নাম্বার চেক করে ক্লাউডে সেভ করুন।</string>
+    <string name="firebase_no_notes">এখনো কোনো ক্লাউড নোট নেই। নাম্বার বা নোট সেভ করতে + নোট যোগ করুন।</string>
+    <string name="firebase_add_note_btn">নতুন ক্লাউড নোট</string>
+    <string name="firebase_edit_note_title">ক্লাউড নোট এডিট</string>
+    <string name="firebase_edit_backup_title">ব্যাকআপ তথ্য এডিট</string>
+    <string name="firebase_title_label">শিরোনাম</string>
+    <string name="firebase_note_label">নোট (ঐচ্ছিক)</string>
+    <string name="firebase_content_label">বিবরণ / নাম্বার</string>
+    <string name="firebase_cat_numbers">নাম্বার</string>
+    <string name="firebase_cat_support">সাপোর্ট</string>
+    <string name="firebase_cat_backup">ব্যাকআপ</string>
+    <string name="firebase_pin_note">উপরে পিন করুন</string>
+    <string name="firebase_delete_confirm_title">ক্লাউড থেকে মুছবেন?</string>
+    <string name="firebase_delete_confirm_msg">এই আইটেমটি আপনার Firebase Firestore ডাটাবেজ থেকে স্থায়ীভাবে মুছে ফেলা হবে।</string>
+    <string name="firebase_open_cloud_sync">Firebase ক্লাউড সিঙ্ক খুলুন</string>
+    <string name="firebase_db_card_desc">Google Firebase চালিত রিয়েল-টাইম Firestore সিঙ্ক ও অফলাইন ব্যাকআপ।</string>
+    <string name="firebase_last_result_ready">সর্বশেষ চেক: %1$d Has WA • %2$d No WA</string>
 </resources>

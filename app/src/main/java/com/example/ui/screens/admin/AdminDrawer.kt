@@ -139,6 +139,13 @@ fun AdminDrawerSheet(
                 modifier = Modifier.heightIn(min = 48.dp).testTag("drawer_support")
             )
             NavigationDrawerItem(
+                label = { StyledText(text = uiStr(R.string.nav_firebase_sync), maxLines = 1) },
+                icon = { Icon(Icons.Default.CloudSync, contentDescription = null) },
+                selected = currentRoute == Route.FirebaseSync,
+                onClick = { onCloseDrawer(); onNavigate(Route.FirebaseSync) },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("drawer_firebase_sync")
+            )
+            NavigationDrawerItem(
                 label = { StyledText(text = uiStr(R.string.settings), maxLines = 1) },
                 icon = { Icon(Icons.Default.Settings, contentDescription = null) },
                 selected = currentRoute == Route.Settings,

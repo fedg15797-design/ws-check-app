@@ -1,0 +1,170 @@
+{
+  "entities": {
+    "UserCloudProfile": {
+      "title": "UserCloudProfile",
+      "description": "Cloud-synced user profile and preferences scoped to the authenticated Firebase UID.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this profile."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown in Cloud Sync header."
+        },
+        "email": {
+          "type": "string",
+          "description": "Private Google email address isolated to the owner."
+        },
+        "waUsername": {
+          "type": "string",
+          "description": "Optional WA Checker account username."
+        },
+        "waUserId": {
+          "type": "string",
+          "description": "Optional WA Checker account user ID."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "bn"],
+          "description": "Preferred app language."
+        },
+        "themeMode": {
+          "type": "string",
+          "enum": ["system", "light", "dark"],
+          "description": "Preferred app theme mode."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on updates."
+        }
+      },
+      "required": ["userId", "displayName", "email", "language", "themeMode", "createdAt", "updatedAt"]
+    },
+    "CheckBackup": {
+      "title": "CheckBackup",
+      "description": "Cloud-synced WhatsApp check result snapshot stored in Firestore for offline access and multi-device sync.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this backup."
+        },
+        "title": {
+          "type": "string",
+          "description": "Human-readable title or batch label for this check backup."
+        },
+        "checkedAt": {
+          "type": "string",
+          "description": "Formatted timestamp string of when the check completed."
+        },
+        "hasWaCount": {
+          "type": "integer",
+          "description": "Total count of numbers registered on WhatsApp."
+        },
+        "noWaCount": {
+          "type": "integer",
+          "description": "Total count of numbers not registered on WhatsApp."
+        },
+        "errorCount": {
+          "type": "integer",
+          "description": "Total count of numbers that errored during check."
+        },
+        "hasWaPreview": {
+          "type": "array",
+          "description": "Bounded list (up to 500) of numbers with WhatsApp."
+        },
+        "noWaPreview": {
+          "type": "array",
+          "description": "Bounded list (up to 500) of numbers without WhatsApp."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional user note for this backup."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on updates."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "checkedAt",
+        "hasWaCount",
+        "noWaCount",
+        "errorCount",
+        "hasWaPreview",
+        "noWaPreview",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudNote": {
+      "title": "CloudNote",
+      "description": "Personal cloud-synced note or saved number batch scoped to the authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this note."
+        },
+        "title": {
+          "type": "string",
+          "description": "Note title."
+        },
+        "content": {
+          "type": "string",
+          "description": "Note body or saved numbers text."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["numbers", "support", "backup"],
+          "description": "Note category."
+        },
+        "pinned": {
+          "type": "boolean",
+          "description": "Whether the note is pinned at the top."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on updates."
+        }
+      },
+      "required": ["userId", "title", "content", "category", "pinned", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserCloudProfile" },
+      "description": "Owner-isolated cloud profile and synced settings for each Firebase user."
+    },
+    "/users/{userId}/check_backups/{backupId}": {
+      "schema": { "$ref": "#/entities/CheckBackup" },
+      "description": "Owner-isolated WhatsApp check result backups synced across devices."
+    },
+    "/users/{userId}/cloud_notes/{noteId}": {
+      "schema": { "$ref": "#/entities/CloudNote" },
+      "description": "Owner-isolated saved cloud notes and number batches."
+    }
+  }
+}

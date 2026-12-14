@@ -16,3 +16,4 @@
 local.properties
 debug.keystore
 .android-preview/
+*-debug.log

@@ -14,6 +14,7 @@ import kotlinx.serialization.Serializable
     @Serializable data object AllNumberFile : Route
     @Serializable data object Inbox : Route
     @Serializable data object Support : Route
+    @Serializable data object FirebaseSync : Route
     @Serializable data object Settings : Route
 
     // Admin routes

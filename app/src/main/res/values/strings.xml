@@ -234,6 +234,14 @@
     <string name="app_mode">App Mode</string>
     <string name="mode_on">On</string>
     <string name="mode_maintenance">Maintenance</string>
+    <string name="stats_report_title">📊 Statistics Report</string>
+    <string name="stats_live_badge">LIVE</string>
+    <string name="stats_active_ratio">Active User Rate: %1$d%%</string>
+    <string name="stats_copy_message">Copy Message</string>
+    <string name="stats_share_message">Share Message</string>
+    <string name="stats_message_header">📊 WA Checker — Live Statistics</string>
+    <string name="stats_message_footer">Updated: %s</string>
+    <string name="refresh">Refresh</string>
     <string name="export_complete">User export complete! Total: %d users</string>
     <string name="exporting_users">Exporting users (.xlsx)...</string>
     <string name="admins_cannot_be_banned">Admins cannot be banned.</string>
@@ -376,4 +384,38 @@
     <string name="db_guide_share_btn">Share .txt</string>
     <string name="db_guide_saved">Saved guide to Downloads: %s</string>
     <string name="developer_credit">Developer Limon</string>
+
+    <!-- Firebase Cloud Database Sync -->
+    <string name="nav_firebase_sync">☁️ Firebase Cloud</string>
+    <string name="firebase_cloud_title">Firebase Cloud Database</string>
+    <string name="firebase_connect_title">Connect Firebase Cloud</string>
+    <string name="firebase_connect_desc">Sign in with Google to enable real-time Firestore cloud sync, offline caching, and multi-device backup for your WhatsApp check results and saved notes.</string>
+    <string name="firebase_google_signin_btn">Sign in with Google</string>
+    <string name="firebase_sign_out_btn">Disconnect Google</string>
+    <string name="firebase_connected_badge">LIVE SYNC</string>
+    <string name="firebase_sync_profile_btn">Sync Profile Now</string>
+    <string name="firebase_profile_synced">Profile synced to Firebase Firestore.</string>
+    <string name="firebase_save_last_check_btn">Save Last Check to Cloud</string>
+    <string name="firebase_backup_saved">Check results saved to Firebase!</string>
+    <string name="firebase_backup_updated">Backup updated in Firebase!</string>
+    <string name="firebase_note_saved">Cloud note saved!</string>
+    <string name="firebase_tab_backups">Check Backups</string>
+    <string name="firebase_tab_notes">Cloud Notes</string>
+    <string name="firebase_no_backups">No cloud check backups yet. Run a check and tap Save to Cloud.</string>
+    <string name="firebase_no_notes">No cloud notes yet. Tap + Add Note to save number lists or notes in Firebase.</string>
+    <string name="firebase_add_note_btn">Add Cloud Note</string>
+    <string name="firebase_edit_note_title">Edit Cloud Note</string>
+    <string name="firebase_edit_backup_title">Edit Backup Details</string>
+    <string name="firebase_title_label">Title</string>
+    <string name="firebase_note_label">Note (optional)</string>
+    <string name="firebase_content_label">Content / Numbers</string>
+    <string name="firebase_cat_numbers">Numbers</string>
+    <string name="firebase_cat_support">Support</string>
+    <string name="firebase_cat_backup">Backup</string>
+    <string name="firebase_pin_note">Pin to top</string>
+    <string name="firebase_delete_confirm_title">Delete from Cloud?</string>
+    <string name="firebase_delete_confirm_msg">This item will be permanently removed from your Firebase Firestore database.</string>
+    <string name="firebase_open_cloud_sync">Open Firebase Cloud Sync</string>
+    <string name="firebase_db_card_desc">Real-time Firestore sync &amp; offline backup powered by Google Firebase.</string>
+    <string name="firebase_last_result_ready">Latest check ready: %1$d Has WA • %2$d No WA</string>
 </resources>

@@ -148,7 +148,8 @@ private fun LimitRow(label: String, value: String) {
 fun DownloadResultsScreen(
     state: MainUiState,
     onBack: () -> Unit,
-    onRefresh: () -> Unit
+    onRefresh: () -> Unit,
+    onOpenCloudSync: () -> Unit = {}
 ) {
     LaunchedEffect(Unit) { onRefresh() }
     val context = LocalContext.current
@@ -237,6 +238,17 @@ fun DownloadResultsScreen(
                                 modifier = Modifier.fillMaxWidth().height(48.dp).testTag("share_no_wa_btn")
                             ) {
                                 StyledText(text = uiStr(R.string.share_no_wa))
+                            }
+
+                            HorizontalDivider()
+
+                            OutlinedButton(
+                                onClick = onOpenCloudSync,
+                                modifier = Modifier.fillMaxWidth().height(48.dp).testTag("open_firebase_sync_from_results_btn")
+                            ) {
+                                Icon(Icons.Default.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(8.dp))
+                                StyledText(text = uiStr(R.string.firebase_save_last_check_btn))
                             }
                         }
                     }
@@ -537,6 +549,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onSetLanguage: (String) -> Unit,
     onSetThemeMode: (String) -> Unit,
+    onOpenCloudSync: () -> Unit = {},
     onLogout: () -> Unit
 ) {
     var showLogoutConfirm by remember { mutableStateOf(false) }
@@ -616,6 +629,16 @@ fun SettingsScreen(
                             )
                         }
                     }
+                }
+
+                OutlinedButton(
+                    onClick = onOpenCloudSync,
+                    modifier = Modifier.fillMaxWidth().height(50.dp).testTag("settings_firebase_sync_button"),
+                    shape = MaterialTheme.shapes.medium
+                ) {
+                    Icon(Icons.Default.CloudSync, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    StyledText(text = uiStr(R.string.firebase_open_cloud_sync))
                 }
 
                 Button(
